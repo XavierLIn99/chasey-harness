@@ -1,0 +1,63 @@
+.node-evidence {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 255px), 1fr));
+  gap: 12px;
+  align-items: start;
+}
+.node-evidence > section {
+  min-width: 0;
+  padding: 15px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+}
+.node-evidence header, .node-evidence-job-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.node-evidence h3 {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  margin: 0;
+  color: #30394d;
+  font-size: 14px;
+}
+.node-evidence h3 svg { color: #7963aa; align-self: center; }
+.node-evidence-empty, .node-evidence-warning { margin: 12px 0 1px; font-size: 12px; color: #636d80; }
+.node-evidence-warning { color: #885923; }
+.node-evidence small, .node-evidence-time { color: #647083; font-size: 11px; }
+.node-evidence-list { margin: 7px 0 0; padding: 0; list-style: none; }
+.node-evidence-list > li { overflow-wrap: anywhere; padding: 8px 0; }
+.node-evidence-list > li + li { border-top: 1px solid #eeedf3; }
+.node-evidence-job-title > span { min-width: 0; }
+.node-evidence .text-button { white-space: nowrap; }
+.node-evidence-task, .node-evidence-path {
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  color: #65508d;
+  overflow-wrap: anywhere;
+}
+.node-evidence-task { font-weight: 600; }
+.node-evidence-path { font-size: 12px; line-height: 1.5; text-decoration: underline; }
+.node-evidence-task:hover, .node-evidence-task:focus-visible { text-decoration: underline; }
+.node-evidence-meta { display: flex; flex-wrap: wrap; gap: 3px 8px; font-size: 12px; }
+.node-evidence-time { display: block; margin: 3px 0; }
+.node-evidence .monitor-progress {
+  margin: 6px 0 1px;
+  padding-left: 9px;
+  border-left: 2px solid #d9cfec;
+  min-width: 0;
+  font-size: 12px;
+}
+.node-evidence-group + .node-evidence-group { margin-top: 11px; }
+.node-evidence-group h4 { margin: 12px 0 2px; font-size: 12px; color: #546071; overflow-wrap: anywhere; }
+.node-evidence-group .node-evidence-list { margin-top: 0; }
+.node-evidence-group .node-evidence-list > li { padding: 4px 0; }
+.node-evidence-inline-path { display: flex; flex-wrap: wrap; gap: 3px 8px; align-items: baseline; }

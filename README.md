@@ -1,5 +1,7 @@
 # Chasey for DeepSeek Harness
 
+The v0.11.0 research task desktop app is in [workbench](workbench/README.md).
+
 Turn a long chat into a map. Open an earlier answer, highlight a sentence or equation, and ask a follow-up. The answer appears in the same Harness chat and branches from the source turn on the map.
 
 ## Get started

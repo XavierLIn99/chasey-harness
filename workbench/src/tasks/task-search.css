@@ -1,0 +1,42 @@
+.task-search-results {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+}
+.task-search-results > p { margin: 2px 0 6px; color: #686476; font-size: 12px; }
+.task-search-result {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: white;
+  color: #625475;
+  border: 1px solid #dfdde5;
+  border-radius: 8px;
+  padding: 9px 12px;
+  text-align: left;
+}
+.task-search-result:hover { background: #f8f6fb; border-color: #ae9bc0; }
+.task-search-result > span { display: grid; gap: 3px; min-width: 0; overflow-wrap: anywhere; }
+.task-search-result strong { color: #393342; font-size: 13px; }
+.task-search-result small { color: #736b7d; font-size: 11px; }
+.canvas-container > .task-search-results {
+  position: absolute;
+  z-index: 5;
+  top: 10px;
+  left: 10px;
+  width: min(380px, calc(100% - 20px));
+  max-height: 55%;
+  overflow: auto;
+  padding: 10px;
+  background: #f8f7fa;
+  border: 1px solid #dfdde5;
+  border-radius: 10px;
+}
+.task-card .card-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}

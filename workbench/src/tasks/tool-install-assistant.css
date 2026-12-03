@@ -1,0 +1,24 @@
+.tool-install-assistant { border-block-start: 1px solid var(--line); padding-block-start: 12px; min-width: 0; }
+.tool-install-assistant h3, .tool-install-assistant h4 { margin: 0; }
+.tool-install-toggle {
+  display: flex; align-items: center; gap: 7px; border: 0; padding: 3px 0;
+  font: inherit; font-size: 14px; font-weight: 600; color: #554479; background: transparent;
+}
+.tool-install-toggle:focus-visible { outline: 2px solid var(--purple); outline-offset: 3px; }
+.tool-install-body, .tool-release-card, .tool-download-panel { display: grid; min-width: 0; gap: 10px; }
+.tool-install-body { margin-top: 12px; }
+.tool-release-card { padding: 14px; background: #faf9fc; border: 1px solid var(--line); border-radius: 8px; }
+.tool-install-assistant .tool-release-card h4 { font-size: 14px; }
+.tool-release-versions { display: flex; gap: 12px 32px; flex-wrap: wrap; margin: 0; }
+.tool-release-versions div { min-width: 0; }
+.tool-release-versions dt { color: #626f82; font-size: 12px; }
+.tool-release-versions dd { font-size: 14px; font-weight: 600; margin: 2px 0 0; overflow-wrap: anywhere; }
+.tool-install-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
+.tool-install-actions a { display: inline-flex; align-items: center; gap: 4px; color: var(--purple); font-size: 13px; }
+.tool-install-body code, .tool-install-body [role="alert"], .tool-install-body .tool-ai-answer { white-space: pre-wrap; overflow-wrap: anywhere; }
+.tool-install-assistant .tool-download-panel { border-top: 1px solid var(--line); padding-top: 10px; }
+.tool-download-panel progress { width: min(260px, 100%); accent-color: var(--purple); }
+.tool-install-query { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-end; }
+.tool-install-query label { flex: 1 1 165px; }
+.tool-transfer-status, .tool-transfer-status [role="status"] { display: grid; justify-items: start; gap: 5px; min-width: 0; }
+.tool-transfer-status { font-size: 12px; }

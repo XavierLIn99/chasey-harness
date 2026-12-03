@@ -1,0 +1,76 @@
+.node-status-layout {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: clamp(150px, 17%, 235px) minmax(0, 1fr);
+  gap: 16px;
+  padding: 16px 0 0 16px;
+  background: #f8f8fb;
+}
+.node-status-layout > .node-nav { max-height: 100%; overflow: auto; }
+.node-status-scroll { min-height: 0; min-width: 0; overflow: auto; }
+.node-status-body {
+  display: grid;
+  gap: 13px;
+  max-width: 1080px;
+  margin-inline: auto;
+  padding: 0 clamp(12px, 2vw, 26px) 38px 0;
+  color: #353746;
+}
+.node-status-header { padding: 5px 1px; }
+.node-status-crumbs, .node-status-heading, .node-status-section-head, .node-status-section-head h3,
+.node-status-action, .node-status-prereqs, .node-status-resource, .node-status-total, .node-status-leaf {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.node-status-crumbs { gap: 5px; margin-bottom: 10px; font-size: 12px; color: #696276; }
+.node-status-crumbs button, .node-status-prereqs button { color: #665383; border: 0; background: transparent; padding: 1px; text-align: left; overflow-wrap: anywhere; }
+.node-status-crumbs button:hover, .node-status-prereqs button:hover { text-decoration: underline; }
+.node-status-crumbs span, .node-status-heading h2 { min-width: 0; overflow-wrap: anywhere; }
+.node-status-heading h2 { margin: 0; font-size: clamp(19px, 1.7vw, 24px); line-height: 1.35; }
+.node-status-heading .node-status-action, .node-status-section-head .node-status-action { margin-left: auto; }
+.node-status-action, .node-status-resource { padding: 5px 6px; border: 0; background: transparent; color: #65517e; font-size: 12px; }
+.node-status-action:hover, .node-status-resource:hover { background: #eeeaf5; border-radius: 5px; }
+.node-status-goal, .node-status-notes p { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; line-height: 1.65; }
+.node-status-goal { color: #615d70; margin: 6px 0 0; }
+.node-status-prereqs { margin-top: 8px; font-size: 12px; }
+.node-status-panel { border: 1px solid #dedee8; background: #fff; border-radius: 10px; padding: 14px 16px; min-width: 0; }
+.node-status-section-head h3 { margin: 0; font-size: 15px; }
+.node-status-section-head h3 small { color: #716a7c; font-size: 12px; }
+.node-status-total { font-size: 12px; color: #696575; justify-content: space-between; margin: 12px 0 8px; }
+.node-status-total strong { color: #483861; font-size: 15px; }
+.node-status-panel progress { width: 100%; height: 5px; border: 0; border-radius: 3px; accent-color: #8974ad; display: block; background: #ece9f2; }
+.node-status-panel progress::-webkit-progress-bar { background: #ece9f2; border-radius: 3px; }
+.node-status-panel progress::-webkit-progress-value { background: #8974ad; border-radius: 3px; }
+.node-status-steps { margin-top: 13px; }
+.node-status-steps > button, .node-status-issue {
+  width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto auto 14px;
+  text-align: left; align-items: center; gap: 10px; background: transparent;
+  border: 0; border-top: 1px solid #efedf3; padding: 11px 2px; font-size: 13px;
+}
+.node-status-steps > button:hover, .node-status-issue:hover { background: #f6f3fa; }
+.node-status-step-title, .node-status-issue > span { overflow-wrap: anywhere; font-weight: 550; }
+.node-status-steps small, .node-status-issue small { color: #716a7c; font-size: 11px; overflow-wrap: anywhere; }
+.node-status-steps svg, .node-status-issue svg { color: #8a8096; }
+.node-status-issues h3 svg { color: #997351; }
+.node-status-issue { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 14px; margin-top: 2px; }
+.node-status-issue:first-of-type { margin-top: 10px; }
+.node-status-issue small { text-align: end; }
+.node-status-leaf { margin-top: 12px; gap: 6px 18px; font-size: 12px; color: #686575; }
+.node-status-leaf strong, .node-status-leaf time { color: #474355; margin-left: 4px; }
+.node-status-notes summary { font-size: 14px; font-weight: 600; cursor: pointer; }
+.node-status-resource { justify-self: start; }
+@media (max-width: 1150px) {
+  .canvas-and-detail:has(.node-status-layout) > .inspector { position: absolute; right: 0; top: 0; bottom: 0; z-index: 6; max-width: 92%; box-shadow: -4px 0 24px #303a5018; }
+}
+@media (max-width: 900px) {
+  .node-status-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 10px; padding: 10px 10px 0; }
+  .node-status-body { padding: 0 0 30px; }
+}
+@media (max-width: 580px) {
+  .node-status-panel { padding: 12px; }
+  .node-status-steps > button { grid-template-columns: minmax(0, 1fr) auto 14px; gap: 4px 7px; }
+  .node-status-steps > button small { grid-column: 1; grid-row: 2; }
+  .node-status-steps > button .status-tag { grid-column: 2; grid-row: 1 / 3; }
+  .node-status-steps > button svg { grid-column: 3; grid-row: 1 / 3; }
+}

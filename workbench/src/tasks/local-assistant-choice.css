@@ -1,0 +1,3 @@
+.personal-assistant-name { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; margin: 12px 0; }
+.personal-assistant-name label { display: grid; gap: 4px; color: #49566a; font-size: 12px; }
+.personal-assistant-name input { max-width: 100%; min-height: 34px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 5px; }

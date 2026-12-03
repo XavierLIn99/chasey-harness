@@ -1,0 +1,66 @@
+.file-tree-view {
+  min-width: 0;
+  margin: 14px 0;
+  border: 1px solid #dfe3ec;
+  border-radius: 9px;
+  overflow: hidden;
+  background: white;
+  color: #2d3851;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.file-tree-body {
+  max-height: min(56vh, 540px);
+  overflow: auto;
+  padding: 6px 10px 10px;
+}
+.file-tree-view .file-tree-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.file-tree-list > li { margin: 0; }
+.file-tree-children {
+  margin-left: 13px;
+  padding-left: 7px;
+  border-left: 1px solid #dedbea;
+}
+.file-tree-toggle, .file-tree-leaf, .file-tree-note, .file-tree-error {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 30px;
+}
+.file-tree-toggle {
+  width: 100%;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+.file-tree-toggle:hover, .file-tree-toggle:focus-visible { background: #f2f0f8; }
+.file-tree-toggle:focus-visible { outline-offset: -2px; }
+.file-tree-toggle > svg, .file-tree-leaf > svg { flex-shrink: 0; }
+.file-tree-toggle > svg:first-child { color: #677188; }
+.file-tree-toggle > svg:nth-child(2) { color: #7560aa; }
+.file-tree-root {
+  padding: 9px 13px;
+  border-radius: 0;
+  background: #f7f7fb;
+  font-weight: 600;
+}
+.file-tree-root[aria-expanded=true] { border-bottom: 1px solid #e5e6ee; }
+.file-tree-leaf { padding: 3px 6px 3px 27px; }
+.file-tree-leaf > svg { color: #7d889a; }
+.file-tree-view bdi { overflow-wrap: anywhere; white-space: pre-wrap; }
+.file-tree-leaf small, .file-tree-note {
+  color: #626e81;
+  font-size: 12px;
+}
+.file-tree-leaf small { white-space: nowrap; }
+.file-tree-note, .file-tree-error { padding: 3px 6px; }
+.file-tree-error { flex-wrap: wrap; color: #925329; font-size: 12px; }
+.file-tree-error > span { overflow-wrap: anywhere; }

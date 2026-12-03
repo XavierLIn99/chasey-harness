@@ -1,0 +1,19 @@
+.folder-page .folder-tree-panel{display:block}
+.folder-tree-panel .folder-tree-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.folder-tree-heading h2{display:flex;align-items:center;gap:8px}
+.folder-tree-heading h2 svg{color:#7160a4}
+.folder-tree-panel .folder-tree-status{font-size:12px;margin:6px 0 12px}
+.folder-tree-panel .ssh-actions{margin:14px 0}
+.folder-entry-details{margin-top:12px}
+.folder-entry-details summary{cursor:pointer;font-size:13px;color:#505c72}
+.folder-tree-navigation{display:flex;align-items:baseline;gap:10px 16px;flex-wrap:wrap;margin:10px 0}
+.folder-tree-navigation>p,.folder-directory-switcher[open]{flex-basis:100%}
+.folder-home-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.folder-directory-switcher summary{cursor:pointer;color:#635387;font-size:13px}
+.folder-directory-switcher[open] summary{margin-bottom:10px}
+.folder-cache-preview{margin:12px 0;padding:14px 16px;border:1px solid #d9d5e3;border-radius:8px;background:#faf9fc}
+.folder-cache-preview h3{margin:0 0 10px;font-size:15px}
+.folder-cache-counts,.folder-cache-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px}
+.folder-cache-counts{font-size:13px;color:#454059}
+.folder-cache-preview p,.folder-cache-notice{font-size:13px;line-height:1.55}
+.folder-cache-preview .folder-cache-confirm{color:#983b31;border-color:#d2ada7}

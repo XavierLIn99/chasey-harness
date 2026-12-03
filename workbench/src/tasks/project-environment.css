@@ -1,0 +1,26 @@
+.project-environment { border-top: 1px solid var(--line); padding-top: 10px; min-width: 0; }
+.project-environment h3, .project-environment h4 { margin: 0; font-size: 13px; }
+.project-environment-toggle { display: inline-flex; align-items:center; gap: 6px; padding: 4px 0; color: #445269; font: inherit; font-weight: 600; border: 0; background: none; cursor: pointer; }
+.project-environment-body, .project-environment-body form, .project-environment-fields, .project-environment-packages, .project-environment-plan { display: grid; gap: 12px; min-width: 0; }
+.project-environment-body { padding: 13px 0 2px; }
+.project-environment-body fieldset { padding: 0; margin: 0; border: 0; }
+.project-environment-executable summary { color:#536075; font-size:12px; cursor:pointer; }
+.project-environment-executable[open] > label { margin-top: 7px; }
+.project-environment h4 small { color:#677487; font-size:11px; font-weight:400; margin-inline-start:5px; }
+.project-environment-packages { gap:8px; }
+.project-environment-packages > .text-button { justify-self:start; display:inline-flex; align-items:center; gap:4px; }
+.project-environment-package { display:flex; gap:8px 14px; align-items:center; flex-wrap:wrap; padding: 8px 10px; background:#f8f8fb; border-radius:6px; }
+.project-environment-choice { display:flex; align-items:flex-start; gap:7px; flex:1 1 120px; font-size:13px; }
+.project-environment-choice input { flex:none; margin:3px 0; width:14px; height:14px; }
+.project-environment-choice small { display:block; color:#58657a; font-size:11px; overflow-wrap:anywhere; }
+.project-environment-package .local-tools-field { flex:1 1 180px; }
+.project-environment-plan { background:#fafafd; padding:12px; border:1px solid var(--line); border-radius:8px; }
+.project-environment-plan dl { margin:0; display:grid; grid-template-columns:auto minmax(0, 1fr); gap:5px 12px; font-size:12px; }
+.project-environment-plan dt { color:#58657a; }
+.project-environment-plan dd { min-width:0; margin:0; }
+.project-environment-body code, .project-environment-body dd, .project-environment-body [role="alert"] { overflow-wrap:anywhere; }
+.project-environment-body [role="alert"] { white-space:pre-wrap; }
+@media(max-width:520px) {
+  .project-environment-plan dl { display:block; }
+  .project-environment-plan dd + dt { margin-top:8px; }
+}
