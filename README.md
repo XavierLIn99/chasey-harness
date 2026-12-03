@@ -1,27 +1,20 @@
-# Chasey for DeepSeek Harness
+# 追追科研任务工作台 v0.11.0 · 纯中文版本
 
-The v0.11.0 research task desktop app is in [workbench](workbench/README.md).
+本分支提供简体中文首页、发布说明和安装指南。科研任务工作台位于 `workbench/` 目录，首次启动会生成示例课题，方便体验从课题总览逐层查看计算任务的过程。
 
-Turn a long chat into a map. Open an earlier answer, highlight a sentence or equation, and ask a follow-up. The answer appears in the same Harness chat and branches from the source turn on the map.
+- [阅读 v0.11.0 中文发布说明](workbench/docs/发布说明-v0.11.0.md)
+- [在本机安装科研任务工作台](workbench/README.md)
 
-## Get started
+## 仓库根目录的对话画布插件
 
-1. Download and unzip the plugin from the [latest release](https://github.com/XavierLIn99/chasey-harness/releases/latest).
-2. In DeepSeek Harness, choose **Plugins → Add plugin** and select the extracted folder containing `package.json`.
-3. Open a chat, click **Chasey**, and select a card. Highlight a passage and choose **Ask about this** to start a branch.
+根目录提供适用于 DeepSeek Harness 的追追插件。打开以前的回复，选中句子或公式后追问，新回复会出现在原对话中，并在画布上形成分支。
 
-The interface follows your device or browser language preferences. It supports English, Simplified Chinese, and Traditional Chinese, with English as the fallback. Questions, answers, and equations stay in their original language.
+1. 从[插件发布页](https://github.com/XavierLIn99/chasey-harness/releases/latest)下载并解压插件。
+2. 在 DeepSeek Harness 的插件设置中选择添加插件，选中包含 `package.json` 的解压目录。
+3. 打开对话中的追追画布，选取一张卡片，再选中要追问的文字。
 
-## Using the map
+粗线表示对话顺序，细线表示追问关系。卡片可以拖动，也可以手动连线或输入轮次编号跳转。打开画布只读取对话，发起追问时才调用当前对话配置的模型。卡片位置和手动连线保存在本机，图片和文件以占位符显示。插件界面跟随设备语言，支持简体中文、繁体中文和英文。
 
-Thick lines show conversation order. Thin branches connect follow-ups to their source turns. Use **Link to card** to add a dashed return link. Drag cards to rearrange them, pinch to zoom, or enter a turn number to jump back.
+插件开发对应 [DeepSeek Harness 桌面版和网页版 0.2.2-rc.5](https://github.com/deepseek-ai/deepseek-harness/tree/dsh-v0.2.2-rc.5)。使用 Node.js 22.12 或更高版本，在仓库根目录依次运行 `npm ci`、`npm test`、`npm run build`。
 
-Opening a map uses no model tokens. Harness handles follow-ups using the model configured for the chat. Card positions and manual links are saved on this device. Images and files appear as placeholders.
-
-## Development
-
-Targets [DeepSeek Harness Desktop and Web 0.2.2-rc.5](https://github.com/deepseek-ai/deepseek-harness/tree/dsh-v0.2.2-rc.5). With Node.js 22.12 or later, run `npm ci`, `npm test`, then `npm run build`.
-
-## Acknowledgements
-
-Thank you to our colleagues MaoKaiTou (<mao.caide@iboxplus.net>) and Zhen-Ze Zhao (<ucaqzh0@ucl.ac.uk>) for their contributions to Chasey. We also thank OpenAI for developing the large language models that helped us write, debug, and test the plugin.
+感谢 MaoKaiTou 和 Zhen-Ze Zhao 对追追的贡献，以及 OpenAI 模型在插件编写、调试和测试中提供的帮助。
