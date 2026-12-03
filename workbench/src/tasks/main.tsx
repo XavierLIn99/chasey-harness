@@ -1,7 +1,10 @@
+import { interfaceLanguage, ui } from './interface-language';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { ReactFlowProvider } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { TaskApp } from './TaskApp';
 import './tasks.css';
+document.documentElement.lang = interfaceLanguage;
+document.title = ui('追追 · 研究任务画布');
 createRoot(document.getElementById('root')!).render(<React.StrictMode><ReactFlowProvider><TaskApp /></ReactFlowProvider></React.StrictMode>);

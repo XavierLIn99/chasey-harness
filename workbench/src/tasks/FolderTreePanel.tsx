@@ -1,3 +1,4 @@
+import { ui } from './interface-language';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ArrowUp, Copy, Download, FolderTree } from 'lucide-react';
 import { DirectoryTreeView } from './DirectoryTreeView';
@@ -18,7 +19,7 @@ interface Props {
   onNavigate: (path: string) => Promise<void>;
   controls?: ReactNode;
 }
-const kindLabels = { directory: '文件夹', file: '文件', link: '软链接', other: '其他' };
+const kindLabels = { directory: ui("文件夹"), file: ui("文件"), link: ui("软链接"), other: ui("其他") };
 const time = (value: string | number) => new Date(value).toLocaleString();
 const childPath = (parent: string, name: string) => parent.replace(/\/$/, '') + '/' + name;
 
@@ -82,9 +83,9 @@ export function FolderTreePanel({ host, root, registered, api, request, selectio
           try { await read(childPath(current.path, entry.name)); }
           catch { unavailable++; }
         }
-        if (started === epoch.current && unavailable) setMessage('部分子目录未能更新，展开对应目录可重试。');
+        if (started === epoch.current && unavailable) setMessage(ui("部分子目录未能更新，展开对应目录可重试。"));
       } catch (error) {
-        if (started === epoch.current) setMessage('文件树未能更新，当前显示上次保存的目录。' + (error as Error).message);
+        if (started === epoch.current) setMessage(ui("文件树未能更新，当前显示上次保存的目录。") + (error as Error).message);
       } finally {
         if (started === epoch.current) setChecking(false);
       }
@@ -121,31 +122,31 @@ export function FolderTreePanel({ host, root, registered, api, request, selectio
     } finally {
       if (started === epoch.current) {
         setBatchActive(false);
-        if (missed) setMessage('部分子目录未能读取，展开对应目录可重试。');
+        if (missed) setMessage(ui("部分子目录未能读取，展开对应目录可重试。"));
       }
     }
   }
   return <>
-    <section className="connection-card storage-card folder-tree-panel" aria-label="文件目录浏览">
-      <div className="folder-tree-heading"><h2><FolderTree size={19} aria-hidden="true"/>文件树</h2>
-        {listing.path !== '/' && <button type="button" className="button secondary small-button" onClick={() => void onNavigate(listing.path.slice(0, listing.path.lastIndexOf('/')) || '/')}><ArrowUp size={13}/>上一级</button>}
+    <section className="connection-card storage-card folder-tree-panel" aria-label={ui("文件目录浏览")}>
+      <div className="folder-tree-heading"><h2><FolderTree size={19} aria-hidden="true"/>{ui("文件树")}</h2>
+        {listing.path !== '/' && <button type="button" className="button secondary small-button" onClick={() => void onNavigate(listing.path.slice(0, listing.path.lastIndexOf('/')) || '/')}><ArrowUp size={13}/>{ui("上一级")}</button>}
       </div>
       {controls}
-      <p role="status" className="folder-tree-status">{reading ? '正在读取目录…' : '根目录上次读取 ' + time(listing.savedAt)}</p>
+      <p role="status" className="folder-tree-status">{reading ? ui("正在读取目录…") : ui("根目录上次读取 ") + time(listing.savedAt)}</p>
       {message && <p role="status" className="notice amber">{message}</p>}
       <DirectoryTreeView root={listing} snapshots={snapshots} readBranch={readBranch} initialExpandedPaths={initialExpandedPaths} refreshKey={selection.revision}/>
       <div className="ssh-actions">
-        <a className="button secondary" download href={'/api/' + api + '/tree?path=' + encodeURIComponent(root.path)}><Download size={14}/>导出 TXT</a>
+        <a className="button secondary" download href={'/api/' + api + '/tree?path=' + encodeURIComponent(root.path)}><Download size={14}/>{ui("导出 TXT")}</a>
         <button type="button" className="button secondary" onClick={async () => {
           try { await navigator.clipboard.writeText(tree); setCopyFallback(false); setCopyMessage('目录树已复制。'); }
           catch { setCopyFallback(true); setCopyMessage('可从下方复制目录树。'); }
-        }}><Copy size={14}/>复制目录树</button>
-        {!!unread.length && <button type="button" className="button secondary" disabled={reading} onClick={() => void readNextBatch()}>补读子目录（{Math.min(unread.length, 8)} 个）</button>}
+        }}><Copy size={14}/>{ui("复制目录树")}</button>
+        {!!unread.length && <button type="button" className="button secondary" disabled={reading} onClick={() => void readNextBatch()}>{ui("补读子目录（")}{Math.min(unread.length, 8)} {ui("个）")}</button>}
       </div>
       {copyMessage && <p role="status">{copyMessage}</p>}
-      {copyFallback && <textarea readOnly aria-label="目录树文本" value={tree} onFocus={e => e.target.select()}/>}
-      <details className="folder-entry-details"><summary>文件清单明细（{listing.entries.length} 项{listing.truncated ? '，仅显示部分' : ''}）</summary>
-        <div className="storage-list"><table><thead><tr><th>名称</th><th>类型</th><th>字节</th><th>修改时间</th></tr></thead>
+      {copyFallback && <textarea readOnly aria-label={ui("目录树文本")} value={tree} onFocus={e => e.target.select()}/>}
+      <details className="folder-entry-details"><summary>{ui("文件清单明细（")}{listing.entries.length} {ui("项")}{listing.truncated ? ui("，仅显示部分") : ''}）</summary>
+        <div className="storage-list"><table><thead><tr><th>{ui("名称")}</th><th>{ui("类型")}</th><th>{ui("字节")}</th><th>{ui("修改时间")}</th></tr></thead>
           <tbody>{listing.entries.map(entry => <tr key={entry.name}><td>{entry.kind === 'directory'
             ? <button className="text-button" onClick={() => void onNavigate(childPath(listing.path, entry.name))}>{entry.name} →</button>
             : entry.name}</td><td>{kindLabels[entry.kind]}</td><td>{entry.kind === 'file' ? entry.bytes.toLocaleString() : '—'}</td><td>{time(entry.modified * 1000)}</td></tr>)}</tbody>

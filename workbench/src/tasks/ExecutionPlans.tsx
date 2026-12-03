@@ -1,3 +1,4 @@
+import { ui } from './interface-language';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ChevronRight, FileCode2, Plus, RefreshCw } from 'lucide-react';
 import type { PlanAction, PlanCatalog, PlanRef, PlanScope } from './execution-plans';
@@ -54,7 +55,7 @@ export function ExecutionPlans({request,tasks,close,initialTaskId,source,canUseC
     try {
       const result=await request<ExecutionCatalog>(endpoint,action);
       setState(result);
-      if(action.action==='assign'){setMessage('已将所选任务固定到 v'+action.ref.version+'。');return;}
+      if(action.action==='assign'){setMessage(ui("已将所选任务固定到 v")+action.ref.version+'。');return;}
       const entry=action.action==='revise'?result.plans.find(p=>p.id===action.planId)
         :action.action==='promote'?result.plans.find(p=>p.scope==='general' && p.parent?.planId===action.from.planId && p.parent.version===action.from.version)
         :result.plans.find(p=>p.id===action.requestId);
@@ -62,7 +63,7 @@ export function ExecutionPlans({request,tasks,close,initialTaskId,source,canUseC
         setSelected({planId:entry.id,version:action.action==='promote'?1:entry.versions.at(-1)!.version});setScope(entry.scope);
       }
       setEdit(undefined);
-      setMessage(action.action==='promote'?'已将选定版本收入通用库。':'已保存固定脚本版本。');
+      setMessage(action.action==='promote'?ui("已将选定版本收入通用库。"):ui("已保存固定脚本版本。"));
     } catch(e){setError((e as Error).message);}finally{done();}
   }
   async function run(taskId:string,ref:PlanRef,cwd:string|null) {
@@ -72,7 +73,7 @@ export function ExecutionPlans({request,tasks,close,initialTaskId,source,canUseC
     try {
       const record=await request<ExecutionPlanRun>(endpoint+'/run',{id:retry.current.id,taskId,ref,cwd});
       setState(s=>s && {...s,runs:[record,...s.runs.filter(r=>r.id!==record.id)]});
-      retry.current={key:'',id:''};setMessage('已记录本次执行，可展开下方记录查看结果。');
+      retry.current={key:'',id:''};setMessage(ui("已记录本次执行，可展开下方记录查看结果。"));
     } catch(e){setError((e as Error).message);}finally{done();}
   }
   async function cancelRun(id:string) {
@@ -80,7 +81,7 @@ export function ExecutionPlans({request,tasks,close,initialTaskId,source,canUseC
     try{
       const record=await request<ExecutionPlanRun>(endpoint+'/cancel',{id});
       setState(s=>s && {...s,runs:s.runs.map(r=>r.id===id?record:r)});
-      setMessage('停止请求已发送。');
+      setMessage(ui("停止请求已发送。"));
     }catch(e){setError((e as Error).message);}finally{done();}
   }
   function back() {
@@ -93,37 +94,37 @@ export function ExecutionPlans({request,tasks,close,initialTaskId,source,canUseC
   const visible=(state?.plans ?? []).filter(p=>p.scope===scope);
   return <div className="exec-library">
     <button type="button" className="text-button" disabled={busy} onClick={back}><ArrowLeft size={15}/>
-      {edit && selected?'返回方案':edit || selected?'返回执行方案库':'返回经验流程库'}</button>
-    <header className="wf-heading exec-header"><h1>执行方案库</h1>
+      {edit && selected?ui("返回方案"):edit || selected?ui("返回执行方案库"):ui("返回经验流程库")}</button>
+    <header className="wf-heading exec-header"><h1>{ui("执行方案库")}</h1>
       {!edit && !selected && <button className="button primary" disabled={!state || busy} onClick={()=>startEdit({mode:'create',scope})}>
-        <Plus size={15}/>新建执行方案</button>}
+        <Plus size={15}/>{ui("新建执行方案")}</button>}
     </header>
-    {error && <p role="alert" className="notice amber">{error}{!busy && <button className="text-button" onClick={()=>void refresh()}>刷新方案库</button>}</p>}
+    {error && <p role="alert" className="notice amber">{error}{!busy && <button className="text-button" onClick={()=>void refresh()}>{ui("刷新方案库")}</button>}</p>}
     {message && <p role="status" className="exec-message">{message}</p>}
-    {!state && !error && <p role="status">正在读取执行方案…</p>}
+    {!state && !error && <p role="status">{ui("正在读取执行方案…")}</p>}
     {state && (edit?<ExecutionPlansEditor canUseCodex={canUseCodex} edit={edit} tasks={tasks} initialTaskId={initialTaskId} busy={busy} request={request}
       outdated={edit.mode==='revise' && state.plans.find(p=>p.id===edit.plan.id)?.versions.at(-1)?.version!==edit.base.version}
       submit={mutate} cancel={back}/> : plan && version ? <ExecutionPlansDetail key={plan.id+'@'+version.version}
         plan={plan} version={version} state={state} tasks={tasks} initialTaskId={initialTaskId} busy={busy}
         select={open} edit={startEdit} mutate={mutate} run={run} cancel={cancelRun}/> : <>
       {initialTask && <section className="wf-card"><h2>{initialTask.title}</h2>
-        {!taskBindings.length && <p className="wf-muted">这个任务还没有固定脚本。打开一个方案，选择要使用的版本。</p>}
+        {!taskBindings.length && <p className="wf-muted">{ui("这个任务还没有固定脚本。打开一个方案，选择要使用的版本。")}</p>}
         <div className="wf-entry-list">{taskBindings.map(b=>{
           const item=state.plans.find(p=>p.id===b.planId)?.versions.find(v=>v.version===b.version);
-          return item && <button key={b.planId} onClick={()=>open({planId:b.planId,version:b.version})}><strong>{item.title}</strong><small>已固定 v{b.version}</small></button>;
+          return item && <button key={b.planId} onClick={()=>open({planId:b.planId,version:b.version})}><strong>{item.title}</strong><small>{ui("已固定 v")}{b.version}</small></button>;
         })}</div></section>}
-      <div className="wf-tabs" aria-label="执行方案分类">{(['general','special'] as const).map(s=>
-        <button key={s} aria-pressed={scope===s} onClick={()=>setScope(s)}>{s==='general'?'通用执行方案':'特殊执行方案'} · {state.plans.filter(p=>p.scope===s).length}</button>)}</div>
+      <div className="wf-tabs" aria-label={ui("执行方案分类")}>{(['general','special'] as const).map(s=>
+        <button key={s} aria-pressed={scope===s} onClick={()=>setScope(s)}>{s==='general'?ui("通用执行方案"):ui("特殊执行方案")} · {state.plans.filter(p=>p.scope===s).length}</button>)}</div>
       <section className="wf-card exec-list"><div className="wf-heading"><p className="wf-muted">
-        {scope==='general'?'跨任务复用的脚本。为每项任务选择并固定所需版本。':'为特定任务调整的脚本。可以根据实际运行记录，将合适的版本收入通用库。'}</p>
-        <button aria-label="刷新执行方案列表" className="icon-button" onClick={()=>void refresh()}><RefreshCw size={15}/></button></div>
-        {!visible.length && <p>还没有{scope==='general'?'通用':'特殊'}方案。可从本机导入 Python 或 Bash 脚本，也可以在经验条目里点「制作执行方案」。</p>}
+        {scope==='general'?ui("跨任务复用的脚本。为每项任务选择并固定所需版本。"):ui("为特定任务调整的脚本。可以根据实际运行记录，将合适的版本收入通用库。")}</p>
+        <button aria-label={ui("刷新执行方案列表")} className="icon-button" onClick={()=>void refresh()}><RefreshCw size={15}/></button></div>
+        {!visible.length && <p>{ui("还没有")}{scope==='general'?ui("通用"):ui("特殊")}{ui("方案。可从本机导入 Python 或 Bash 脚本，也可以在经验条目里点「制作执行方案」。")}</p>}
         <div className="wf-entry-list">{visible.map(p=>{
           const v=p.versions.at(-1)!;
           const usage=executionUsage(state.runs,p.id);
           return <button key={p.id} onClick={()=>open({planId:p.id,version:v.version})}>
             <div><strong><FileCode2 size={15}/>{v.title}</strong><p>{v.description || v.filename}</p>
-              <small>{usage.tasks} 个任务成功使用 · 共成功运行 {usage.runs} 次</small></div><span>v{v.version}<ChevronRight size={15}/></span>
+              <small>{usage.tasks} {ui("个任务成功使用 · 共成功运行")} {usage.runs} {ui("次")}</small></div><span>v{v.version}<ChevronRight size={15}/></span>
           </button>;
         })}</div>
       </section></>)}

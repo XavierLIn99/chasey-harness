@@ -1,3 +1,4 @@
+import { ui } from './interface-language';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Box, Download, Pause, Play, X } from 'lucide-react';
@@ -17,7 +18,7 @@ async function localApi<T>(endpoint:string, input?:unknown, signal?:AbortSignal)
     method:'POST',headers:{'Content-Type':'application/json','X-Chasey-Client':'task-canvas'},body:JSON.stringify(input),signal,
   });
   const body=await response.json();
-  if(!response.ok)throw Error(typeof body.error==='string'?body.error:'读取失败，请重新尝试。');
+  if(!response.ok)throw Error(typeof body.error==='string'?body.error:ui("读取失败，请重新尝试。"));
   return body;
 }
 
@@ -36,7 +37,7 @@ function DownloadStructure({label,make}:{label:string;make:()=>{name:string;text
     }catch(e){if(mounted.current)setError((e as Error).message);}
     finally{if(mounted.current)setBusy(false);}
   }
-  return <div className="structure-download"><button type="button" className="button secondary" onClick={()=>void download()} disabled={busy}><Download size={15}/>{busy?'准备文件…':label}</button>
+  return <div className="structure-download"><button type="button" className="button secondary" onClick={()=>void download()} disabled={busy}><Download size={15}/>{busy?ui("准备文件…"):label}</button>
     {error && <small role="alert">{error}</small>}</div>;
 }
 
@@ -49,7 +50,7 @@ function Preview({data,sourceName,select,busy}:{data:StructureResult;sourceName:
   const hasVectors=!!mode && !!geometry && vectors?.length===geometry.symbols.length && vectors.some(v=>Math.hypot(...v)>0);
   useEffect(()=>{setPlaying(false);setFrame(0);},[data]);
   const frameOptions=useMemo(()=>data.frames.map(f=><option key={f.id} value={f.id}>{f.label}</option>),[data.frames]);
-  const modeOptions=useMemo(()=>data.modes.map(m=><option key={m.index} value={m.index}>{m.index} · {m.frequencyCm} cm⁻¹ · {m.imaginary?'虚频':'实频'}</option>),[data.modes]);
+  const modeOptions=useMemo(()=>data.modes.map(m=><option key={m.index} value={m.index}>{m.index} · {m.frequencyCm} cm⁻¹ · {m.imaginary?ui("虚频"):ui("实频")}</option>),[data.modes]);
   const active=playing && hasVectors && !busy;
   useEffect(()=>{
     if(!active)return;
@@ -64,28 +65,28 @@ function Preview({data,sourceName,select,busy}:{data:StructureResult;sourceName:
   const label=mode ? (sourceName+'-mode-'+mode.index+'-'+(mode.imaginary?'imag':'real')+'-'+Number(mode.frequencyCm.toFixed(2))+'cm-1') : (sourceName+'-'+(data.selectedFrame || 'structure'));
   return <div className="structure-preview">
     <div className="structure-picker">
-      {data.frames.length>0 && <label>结构帧<select aria-label="选择结构帧" disabled={busy} value={mode?'':data.selectedFrame ?? ''} onChange={e=>select({frame:e.target.value})}>
-        {(mode || !data.selectedFrame) && <option value="" disabled>选择一帧</option>}{frameOptions}</select></label>}
-      <label>振动模式<select aria-label="选择振动模式" disabled={!data.modes.length||busy} value={mode?.index ?? ''} onChange={e=>select({mode:Number(e.target.value)})}>
-        <option value="" disabled>{data.modes.length?'选择模式':'未读到完整模式'}</option>{modeOptions}</select></label>
+      {data.frames.length>0 && <label>{ui("结构帧")}<select aria-label={ui("选择结构帧")} disabled={busy} value={mode?'':data.selectedFrame ?? ''} onChange={e=>select({frame:e.target.value})}>
+        {(mode || !data.selectedFrame) && <option value="" disabled>{ui("选择一帧")}</option>}{frameOptions}</select></label>}
+      <label>{ui("振动模式")}<select aria-label={ui("选择振动模式")} disabled={!data.modes.length||busy} value={mode?.index ?? ''} onChange={e=>select({mode:Number(e.target.value)})}>
+        <option value="" disabled>{data.modes.length?ui("选择模式"):ui("未读到完整模式")}</option>{modeOptions}</select></label>
     </div>
     {geometry && <StructureScene structure={geometry} positions={points}/>}
-    {geometry && <p className="structure-caption">{mode?'OUTCAR · 模式 '+mode.index+' · '+mode.frequencyCm+' cm⁻¹ · '+(mode.imaginary?'虚频':'实频'):(data.frames.find(f=>f.id===data.selectedFrame)?.label ?? '结构')} · {geometry.symbols.length} 个原子</p>}
-    {hasVectors && <fieldset className="structure-motion"><legend>模式动画</legend>
-      <div className="structure-motion-rail"><button type="button" className="button secondary" aria-label={playing?'暂停振动动画':'播放振动动画'} onClick={()=>setPlaying(v=>!v)}>{playing?<Pause size={15}/>:<Play size={15}/>} {playing?'暂停':'播放'}</button>
-        <input aria-label="振动动画帧" type="range" min={0} max={count-1} value={frame} onChange={e=>{setPlaying(false);setFrame(Number(e.target.value));}}/>
-        <output>第 {frame+1} / {count} 帧</output></div>
+    {geometry && <p className="structure-caption">{mode?ui("OUTCAR · 模式 ")+mode.index+' · '+mode.frequencyCm+' cm⁻¹ · '+(mode.imaginary?ui("虚频"):ui("实频")):(data.frames.find(f=>f.id===data.selectedFrame)?.label ?? ui("结构"))} · {geometry.symbols.length} {ui("个原子")}</p>}
+    {hasVectors && <fieldset className="structure-motion"><legend>{ui("模式动画")}</legend>
+      <div className="structure-motion-rail"><button type="button" className="button secondary" aria-label={playing?ui("暂停振动动画"):ui("播放振动动画")} onClick={()=>setPlaying(v=>!v)}>{playing?<Pause size={15}/>:<Play size={15}/>} {playing?ui("暂停"):ui("播放")}</button>
+        <input aria-label={ui("振动动画帧")} type="range" min={0} max={count-1} value={frame} onChange={e=>{setPlaying(false);setFrame(Number(e.target.value));}}/>
+        <output>{ui("第")} {frame+1} / {count} {ui("帧")}</output></div>
       <div className="structure-picker">
-        <label>最大显示位移<select aria-label="最大显示位移" value={amplitude} onChange={e=>setAmplitude(Number(e.target.value))}>{[.1,.25,.5,1].map(a=><option key={a} value={a}>{a} Å</option>)}</select></label>
-        <label>每周期帧数<select value={count} onChange={e=>{setCount(Number(e.target.value));setFrame(0);}}>{[16,24,32,48].map(n=><option key={n}>{n}</option>)}</select></label>
-        <label>播放速度<select value={fps} onChange={e=>setFps(Number(e.target.value))}>{[6,12,24].map(n=><option key={n} value={n}>{n} 帧 / 秒</option>)}</select></label>
-      </div><p>以该模式的平衡坐标为中心往复播放。显示位移和播放速度可自行调节。</p>
+        <label>{ui("最大显示位移")}<select aria-label={ui("最大显示位移")} value={amplitude} onChange={e=>setAmplitude(Number(e.target.value))}>{[.1,.25,.5,1].map(a=><option key={a} value={a}>{a} Å</option>)}</select></label>
+        <label>{ui("每周期帧数")}<select value={count} onChange={e=>{setCount(Number(e.target.value));setFrame(0);}}>{[16,24,32,48].map(n=><option key={n}>{n}</option>)}</select></label>
+        <label>{ui("播放速度")}<select value={fps} onChange={e=>setFps(Number(e.target.value))}>{[6,12,24].map(n=><option key={n} value={n}>{n} {ui("帧 / 秒")}</option>)}</select></label>
+      </div><p>{ui("以该模式的平衡坐标为中心往复播放。显示位移和播放速度可自行调节。")}</p>
     </fieldset>}
-    {mode && !hasVectors && <p className="notice amber">该模式缺少完整的位移向量。</p>}
+    {mode && !hasVectors && <p className="notice amber">{ui("该模式缺少完整的位移向量。")}</p>}
     {geometry && !busy && <div className="structure-export-actions">
-      {active ? <span>暂停动画后可下载当前帧 CIF。</span> : <DownloadStructure label="下载当前帧 CIF" make={()=>{const stem=safe(label)+(mode?'-frame-'+(frame+1):'');
+      {active ? <span>{ui("暂停动画后可下载当前帧 CIF。")}</span> : <DownloadStructure label={ui("下载当前帧 CIF")} make={()=>{const stem=safe(label)+(mode?'-frame-'+(frame+1):'');
         return {name:stem+'.cif',text:frameCif(geometry,points,stem)};}}/>}
-      {mode && hasVectors && vectors && <DownloadStructure label="下载振动动画 XYZ" make={()=>({name:safe(label)+'.xyz',text:vibrationXyz(geometry,vectors,mode,amplitude,count)})}/>}
+      {mode && hasVectors && vectors && <DownloadStructure label={ui("下载振动动画 XYZ")} make={()=>({name:safe(label)+'.xyz',text:vibrationXyz(geometry,vectors,mode,amplitude,count)})}/>}
     </div>}
     {data.warnings.length>0 && <ul className="structure-warnings">{data.warnings.map((msg,i)=><li key={i}>{msg}</li>)}</ul>}
   </div>;
@@ -143,12 +144,12 @@ export function StructureViewer({rows,initial,close}:{rows:ClusterRow[];initial?
     pending.current?.abort();const controller=new AbortController();pending.current=controller;
     setError('');setBusy(true);
     try{
-      if(localFiles.reduce((sum,f)=>sum+f.size,0)>8*1024*1024)throw Error('本次文件超过 8 MiB。请在「文件夹」中读取计算目录，再从「已登记目录」打开。');
+      if(localFiles.reduce((sum,f)=>sum+f.size,0)>8*1024*1024)throw Error(ui("本次文件超过 8 MiB。请在「文件夹」中读取计算目录，再从「已登记目录」打开。"));
       const files:Partial<Record<StructureFile,string>>={};
       for(const file of localFiles){
         const key=file.name.replace(/\.(?:txt|vasp)$/i,'').toUpperCase() as StructureFile;
-        if(!names.includes(key))throw Error('请选择 POSCAR、CONTCAR、XDATCAR 或 OUTCAR。');
-        if(files[key]!==undefined)throw Error('同一次只可选择一个 '+key+' 文件。');
+        if(!names.includes(key))throw Error(ui("请选择 POSCAR、CONTCAR、XDATCAR 或 OUTCAR。"));
+        if(files[key]!==undefined)throw Error(ui("同一次只可选择一个 ")+key+ui(" 文件。"));
         files[key]=await file.text();
         if(controller.signal.aborted)return;
       }
@@ -157,16 +158,16 @@ export function StructureViewer({rows,initial,close}:{rows:ClusterRow[];initial?
   }
   const sourceName=source?.kind==='job'?source.host+'-'+source.jobId:source?.kind==='folder'?source.path.split('/').filter(Boolean).pop() || 'structure':'vasp';
   return createPortal(<dialog ref={dialog} className="structure-dialog" aria-labelledby="structure-view-title" onCancel={e=>{e.preventDefault();close();}}>
-    <header><div><Box size={20}/><h2 id="structure-view-title">结构与振动</h2></div><button type="button" className="icon-button" aria-label="关闭结构窗口" onClick={close}><X size={19}/></button></header>
-    <div className="structure-source-tabs" aria-label="结构数据来源">{([['files','本机文件'],['folder','已登记目录'],['job','队列作业']] as const).map(([v,title])=><button type="button" key={v} aria-pressed={v===kind} onClick={()=>{if(v!==kind){reset();setLocalFiles([]);setKind(v);}}}>{title}</button>)}</div>
+    <header><div><Box size={20}/><h2 id="structure-view-title">{ui("结构与振动")}</h2></div><button type="button" className="icon-button" aria-label={ui("关闭结构窗口")} onClick={close}><X size={19}/></button></header>
+    <div className="structure-source-tabs" aria-label={ui("结构数据来源")}>{([['files','本机文件'],['folder','已登记目录'],['job','队列作业']] as const).map(([v,title])=><button type="button" key={v} aria-pressed={v===kind} onClick={()=>{if(v!==kind){reset();setLocalFiles([]);setKind(v);}}}>{title}</button>)}</div>
     <div className="structure-input">
-      {kind==='files' && <label>选择 VASP 文件（可多选）<input aria-label="选择 VASP 文件" type="file" multiple onChange={e=>{reset();setLocalFiles(Array.from(e.target.files ?? []));}}/><small>可同时选取 POSCAR、CONTCAR、XDATCAR 和 OUTCAR；频率模式来自 OUTCAR。</small></label>}
-      {kind==='folder' && <label>计算目录<select aria-label="选择结构目录" value={folderKey} onChange={e=>{reset();setFolderKey(e.target.value);}}>
-        {!folders.length && <option value="">{foldersLoaded?'暂无已登记目录':'加载中…'}</option>}{folders.map(f=><option key={refKey(f)} value={refKey(f)}>{refLabel(f)}</option>)}</select>
-        {foldersError && <small role="alert">{foldersError}</small>}{foldersLoaded && !folders.length && !foldersError && <small>请先在「文件夹」中读取一个本地或超算计算目录。</small>}</label>}
-      {kind==='job' && <label>队列作业<select aria-label="选择结构作业" value={jobKey} onChange={e=>{reset();setJobKey(e.target.value);}}>
-        {!job && <option value={jobKey}>请选择有工作目录的 Slurm 作业</option>}{jobs.map(j=><option key={keyForJob(j.source)} value={keyForJob(j.source)}>{clusterLabel(j.source.host)} · {j.source.jobId} · {j.name} · {j.state}</option>)}</select></label>}
-      <button type="button" className="button primary" disabled={busy || (kind==='files'?!localFiles.length:kind==='folder'?!folder:!job)} onClick={()=>void read()}>{busy?'读取中…':'读取结构'}</button>
+      {kind==='files' && <label>{ui("选择 VASP 文件（可多选）")}<input aria-label={ui("选择 VASP 文件")} type="file" multiple onChange={e=>{reset();setLocalFiles(Array.from(e.target.files ?? []));}}/><small>{ui("可同时选取 POSCAR、CONTCAR、XDATCAR 和 OUTCAR；频率模式来自 OUTCAR。")}</small></label>}
+      {kind==='folder' && <label>{ui("计算目录")}<select aria-label={ui("选择结构目录")} value={folderKey} onChange={e=>{reset();setFolderKey(e.target.value);}}>
+        {!folders.length && <option value="">{foldersLoaded?ui("暂无已登记目录"):ui("加载中…")}</option>}{folders.map(f=><option key={refKey(f)} value={refKey(f)}>{refLabel(f)}</option>)}</select>
+        {foldersError && <small role="alert">{foldersError}</small>}{foldersLoaded && !folders.length && !foldersError && <small>{ui("请先在「文件夹」中读取一个本地或超算计算目录。")}</small>}</label>}
+      {kind==='job' && <label>{ui("队列作业")}<select aria-label={ui("选择结构作业")} value={jobKey} onChange={e=>{reset();setJobKey(e.target.value);}}>
+        {!job && <option value={jobKey}>{ui("请选择有工作目录的 Slurm 作业")}</option>}{jobs.map(j=><option key={keyForJob(j.source)} value={keyForJob(j.source)}>{clusterLabel(j.source.host)} · {j.source.jobId} · {j.name} · {j.state}</option>)}</select></label>}
+      <button type="button" className="button primary" disabled={busy || (kind==='files'?!localFiles.length:kind==='folder'?!folder:!job)} onClick={()=>void read()}>{busy?ui("读取中…"):ui("读取结构")}</button>
     </div>
     {error && <p role="alert" className="notice amber">{error}</p>}
     {data && source && <Preview busy={busy} data={data} sourceName={sourceName} select={selection=>void run({source,...selection})}/>}

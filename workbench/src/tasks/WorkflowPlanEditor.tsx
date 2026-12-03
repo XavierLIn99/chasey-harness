@@ -1,3 +1,4 @@
+import { ui } from './interface-language';
 import { useRef, useState, type FormEvent } from 'react';
 import { GitBranch } from 'lucide-react';
 import type { Operation, Task } from './types';
@@ -54,7 +55,7 @@ export function WorkflowPlanEditor({ plan, sourcePath, tasks, create, cancel }: 
       });
       cancel();
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : '创建失败，请重试。');
+      setError(reason instanceof Error ? reason.message : ui("创建失败，请重试。"));
       submitting.current = false;
       setSaving(false);
     }
@@ -64,41 +65,41 @@ export function WorkflowPlanEditor({ plan, sourcePath, tasks, create, cancel }: 
     <fieldset className="wf-fieldset" disabled={saving}>
       <div className="wf-form">
         <div className="wf-plan-fields">
-          <label>任务名称<input required maxLength={240} value={title} onChange={e => setTitle(e.target.value)}/></label>
-          <label>上级任务<select aria-label="上级任务" value={parentId} onChange={e => setParentId(e.target.value)}>
-            <option value="">新建为根任务</option>
-            {parentUnavailable && <option value={parentId} disabled>上级任务已不可用，请重新选择</option>}
+          <label>{ui("任务名称")}<input required maxLength={240} value={title} onChange={e => setTitle(e.target.value)}/></label>
+          <label>{ui("上级任务")}<select aria-label={ui("上级任务")} value={parentId} onChange={e => setParentId(e.target.value)}>
+            <option value="">{ui("新建为根任务")}</option>
+            {parentUnavailable && <option value={parentId} disabled>{ui("上级任务已不可用，请重新选择")}</option>}
             {parents.map(task => <option key={task.id} value={task.id}>
               {task.parentId ? taskNames.get(task.parentId) + ' › ' : ''}{task.title}
             </option>)}
           </select></label>
         </div>
-        <label>目标与验收标准<textarea rows={4} maxLength={30000} value={description} onChange={e => setDescription(e.target.value)}/></label>
+        <label>{ui("目标与验收标准")}<textarea rows={4} maxLength={30000} value={description} onChange={e => setDescription(e.target.value)}/></label>
         <div>
-          <h2>任务步骤</h2>
-          <p className="wf-muted">勾选的步骤将成为子任务，后一步依赖前一步。确认后只在本机画布上创建待办。</p>
+          <h2>{ui("任务步骤")}</h2>
+          <p className="wf-muted">{ui("勾选的步骤将成为子任务，后一步依赖前一步。确认后只在本机画布上创建待办。")}</p>
         </div>
         <ol className="wf-plan-steps">{steps.map((step, index) => <li key={step.id}>
           <label className="wf-plan-toggle">
             <input type="checkbox" checked={step.included} onChange={e => updateStep(step.id, {included: e.target.checked})}
-              aria-label={'加入步骤 ' + (index + 1)}/>
-            步骤 {index + 1}{step.optional && <small>原包可选</small>}
+              aria-label={ui("加入步骤 ") + (index + 1)}/>
+            {ui("步骤")} {index + 1}{step.optional && <small>{ui("原包可选")}</small>}
             {!step.included && <span>{step.title}</span>}
           </label>
           {step.included && <div className="wf-plan-step-fields">
-            <label>步骤名称<input aria-label={'步骤 ' + (index + 1) + ' 名称'} required maxLength={240}
+            <label>{ui("步骤名称")}<input aria-label={ui("步骤 ") + (index + 1) + ui(" 名称")} required maxLength={240}
               value={step.title} onChange={e => updateStep(step.id, {title: e.target.value})}/></label>
-            <label>步骤说明<textarea aria-label={'步骤 ' + (index + 1) + ' 说明'} rows={3} maxLength={30000}
+            <label>{ui("步骤说明")}<textarea aria-label={ui("步骤 ") + (index + 1) + ui(" 说明")} rows={3} maxLength={30000}
               value={step.description} onChange={e => updateStep(step.id, {description: e.target.value})}/></label>
           </div>}
         </li>)}</ol>
-        {!included.length && <p className="wf-muted" role="status">请至少选择一个步骤。</p>}
+        {!included.length && <p className="wf-muted" role="status">{ui("请至少选择一个步骤。")}</p>}
         {error && <p className="notice amber" role="alert">{error}</p>}
         <div className="wf-toolbar">
           <button type="submit" className="button primary" disabled={!canCreate}><GitBranch size={15}/>
-            {saving ? '正在创建…' : '确认创建任务（' + included.length + ' 个步骤）'}
+            {saving ? ui("正在创建…") : ui("确认创建任务（") + included.length + ui(" 个步骤）")}
           </button>
-          <button type="button" className="button secondary" onClick={cancel}>取消</button>
+          <button type="button" className="button secondary" onClick={cancel}>{ui("取消")}</button>
         </div>
       </div>
     </fieldset>

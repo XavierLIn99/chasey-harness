@@ -1,3 +1,4 @@
+import { ui } from './interface-language';
 import { useEffect, useState, type FormEvent } from 'react';
 import { FolderOpen } from 'lucide-react';
 import type { ProjectAppInput, ProjectAppPreview, ProjectRun } from './project-setup';
@@ -77,27 +78,27 @@ export function ProjectAppSetup({ request, onBound }: { request: Request; onBoun
   }
 
   return <details className="local-tools-sharing project-app-placement" onToggle={e => setOpen(e.currentTarget.open)}>
-    <summary>放置 Mac 应用</summary>
+    <summary>{ui("放置 Mac 应用")}</summary>
     {open && <div className="local-tools-sharing-body">
-      <p>将 VESTA、OVITO 等应用的副本放到项目文件夹。可以从「应用程序」或已打开的安装镜像中选择 .app。</p>
+      <p>{ui("将 VESTA、OVITO 等应用的副本放到项目文件夹。可以从「应用程序」或已打开的安装镜像中选择 .app。")}</p>
       {!runId && <form className="local-tool-form" onSubmit={showPreview}>
-        <fieldset disabled={busy}><legend>选择应用和目标文件夹</legend>
-          <div className="local-tools-path-field"><label className="local-tools-field">来源应用<input required value={draft.source} placeholder="/Applications/VESTA.app" onChange={e => edit('source', e.target.value)} /></label>
-            {picker && <button className="button secondary" type="button" onClick={() => void pick('source')}><FolderOpen size={14}/>选择应用</button>}</div>
-          <div className="local-tools-path-field"><label className="local-tools-field">目标文件夹<input required value={draft.directory} placeholder="选择或填写已有的本机文件夹" onChange={e => edit('directory', e.target.value)} /></label>
-            {picker && <button className="button secondary" type="button" onClick={() => void pick('directory')}><FolderOpen size={14}/>选择文件夹</button>}</div>
-          <div className="local-tools-actions"><button className="button secondary" disabled={!draft.source.trim() || !draft.directory.trim()}>预览应用位置</button></div>
+        <fieldset disabled={busy}><legend>{ui("选择应用和目标文件夹")}</legend>
+          <div className="local-tools-path-field"><label className="local-tools-field">{ui("来源应用")}<input required value={draft.source} placeholder="/Applications/VESTA.app" onChange={e => edit('source', e.target.value)} /></label>
+            {picker && <button className="button secondary" type="button" onClick={() => void pick('source')}><FolderOpen size={14}/>{ui("选择应用")}</button>}</div>
+          <div className="local-tools-path-field"><label className="local-tools-field">{ui("目标文件夹")}<input required value={draft.directory} placeholder={ui("选择或填写已有的本机文件夹")} onChange={e => edit('directory', e.target.value)} /></label>
+            {picker && <button className="button secondary" type="button" onClick={() => void pick('directory')}><FolderOpen size={14}/>{ui("选择文件夹")}</button>}</div>
+          <div className="local-tools-actions"><button className="button secondary" disabled={!draft.source.trim() || !draft.directory.trim()}>{ui("预览应用位置")}</button></div>
         </fieldset>
       </form>}
-      {preview && !runId && <div className="project-setup-result"><strong>复制预览</strong>
-        <p>从 <code>{preview.source}</code></p><p>复制到 <code>{preview.target}</code></p>
-        <button type="button" className="button primary" disabled={busy} onClick={() => void install()}>确认复制应用</button></div>}
-      {run && <div className="project-setup-result" role="status"><strong>{run.status === 'succeeded' ? '应用已就位' : run.stage}</strong>
+      {preview && !runId && <div className="project-setup-result"><strong>{ui("复制预览")}</strong>
+        <p>{ui("从")} <code>{preview.source}</code></p><p>{ui("复制到")} <code>{preview.target}</code></p>
+        <button type="button" className="button primary" disabled={busy} onClick={() => void install()}>{ui("确认复制应用")}</button></div>}
+      {run && <div className="project-setup-result" role="status"><strong>{run.status === 'succeeded' ? ui("应用已就位") : run.stage}</strong>
         <code>{run.target}</code>{run.error && <p>{run.error}</p>}
-        {run.status === 'succeeded' && <button type="button" className="button secondary" disabled={busy || bound} onClick={() => void addToChecklist()}>{bound ? '已加入个人清单' : '将这个副本加入个人清单'}</button>}
+        {run.status === 'succeeded' && <button type="button" className="button secondary" disabled={busy || bound} onClick={() => void addToChecklist()}>{bound ? ui("已加入个人清单") : ui("将这个副本加入个人清单")}</button>}
       </div>}
-      {error && <p role="alert">{error} {pending && <button type="button" className="text-button" onClick={() => setRetry(n => n + 1)}>重新读取进度</button>}</p>}
-      {runId && ((!pending && !busy) || error) && <button type="button" className="text-button" onClick={reset}>{pending ? '返回配置表单' : '配置另一个应用'}</button>}
+      {error && <p role="alert">{error} {pending && <button type="button" className="text-button" onClick={() => setRetry(n => n + 1)}>{ui("重新读取进度")}</button>}</p>}
+      {runId && ((!pending && !busy) || error) && <button type="button" className="text-button" onClick={reset}>{pending ? ui("返回配置表单") : ui("配置另一个应用")}</button>}
     </div>}
   </details>;
 }

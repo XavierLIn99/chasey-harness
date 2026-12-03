@@ -1,3 +1,4 @@
+import { ui } from './interface-language';
 import { JobMonitorEditor, TrackingTypes, type TrackingSave } from './TrackingEditor';
 import { metricLabels as metrics, fileReadings, rawProfiles, profiles, trackingJobs, type JobMonitor, type TrackingProfile } from './tracking';
 import { StructureViewer } from './StructureViewer';
@@ -39,17 +40,17 @@ export function trackingProgress(job: ClusterJob, fields: string[], scheduler: C
   if (calc) {
     if (calc.maxForce !== undefined) {
       const comparison = calc.ediffg !== undefined && calc.ediffg < 0
-        ? (calc.maxForce < -calc.ediffg ? '（低于力阈值）' : '（尚未低于力阈值）') : '';
-      native.maxForce = '可动原子最大力 ' + Number(calc.maxForce.toPrecision(5)) + ' eV/Å' + comparison;
-    } else if (calc.type === 'go' && calc.basis === 'output') native.maxForce = '可动原子最大力 · 暂无可确认的读数';
-    if (calc.convergence) native.convergence = { reached:'结构已收敛', limit:'已达步数上限，收敛未确认', unconfirmed:'尚未读到结构收敛标记' }[calc.convergence];
-    if (calc.ediffg !== undefined) native.ediffg = calc.ediffg < 0 ? '力阈值 ' + Math.abs(calc.ediffg) + ' eV/Å'
-      : calc.ediffg > 0 ? '能量阈值 ' + calc.ediffg + ' eV' : '按 NSW 步数停止';
-    if (calc.step !== undefined) native.step = '第 ' + calc.step + (calc.nsw ? ' / ' + calc.nsw : '') + ' 步';
+        ? (calc.maxForce < -calc.ediffg ? ui("（低于力阈值）") : ui("（尚未低于力阈值）")) : '';
+      native.maxForce = ui("可动原子最大力 ") + Number(calc.maxForce.toPrecision(5)) + ' eV/Å' + comparison;
+    } else if (calc.type === 'go' && calc.basis === 'output') native.maxForce = ui("可动原子最大力 · 暂无可确认的读数");
+    if (calc.convergence) native.convergence = { reached:ui("结构已收敛"), limit:ui("已达步数上限，收敛未确认"), unconfirmed:ui("尚未读到结构收敛标记") }[calc.convergence];
+    if (calc.ediffg !== undefined) native.ediffg = calc.ediffg < 0 ? ui("力阈值 ") + Math.abs(calc.ediffg) + ' eV/Å'
+      : calc.ediffg > 0 ? ui("能量阈值 ") + calc.ediffg + ' eV' : ui("按 NSW 步数停止");
+    if (calc.step !== undefined) native.step = ui('第 {0} 步', [String(calc.step) + (calc.nsw ? ' / ' + calc.nsw : '')]);
     if (calc.energy !== undefined) native.energy = 'E0 ' + calc.energy + ' eV';
     if (calc.temperature !== undefined) native.temperature = calc.temperature + ' K';
-    if (calc.images !== undefined) native.images = '设置 ' + calc.images + ' 张中间图像';
-    if (calc.mode !== undefined) native.mode = '已读到第 ' + calc.mode + ' 个模式';
+    if (calc.images !== undefined) native.images = ui('设置 {0} 张中间图像', [calc.images]);
+    if (calc.mode !== undefined) native.mode = ui('已读到第 {0} 个模式', [calc.mode]);
   }
   const nativeKeys = profile?.metrics ?? Object.keys(metrics) as (keyof typeof metrics)[];
   for (const key of nativeKeys) {
@@ -62,17 +63,17 @@ export function trackingProgress(job: ClusterJob, fields: string[], scheduler: C
     const value = f.source ? automatic?.value : record?.readings.find(r=>r.profile===profile?.id && r.field===f.id)?.value;
     let reading: string;
     if (value !== undefined) reading = String(value) + (f.unit ? ' ' + f.unit : '');
-    else if (!f.source) reading = '暂未填写';
+    else if (!f.source) reading = ui("暂未填写");
     else if (automatic?.issue) reading = automatic.issue;
-    else if (snapshotMissing) reading = '无当前作业记录';
-    else if (scheduler?.scheduler !== 'Slurm') reading = '此队列暂不支持文件读取';
-    else if (waiting) reading = '等待开算';
-    else if (!job.directory) reading = '缺少工作目录';
-    else reading = '暂无读数，可刷新作业';
+    else if (snapshotMissing) reading = ui("无当前作业记录");
+    else if (scheduler?.scheduler !== 'Slurm') reading = ui("此队列暂不支持文件读取");
+    else if (waiting) reading = ui("等待开算");
+    else if (!job.directory) reading = ui("缺少工作目录");
+    else reading = ui("暂无读数，可刷新作业");
     entries.push(f.name + ' · ' + reading);
   }
-  if (waiting && !entries.length) entries.push('等待开算');
-  else if (!waiting && (calc?.basis === 'input' || !calc && !entries.length)) entries.unshift(snapshotMissing ? '无当前作业记录' : '未读到本次运行的输出');
+  if (waiting && !entries.length) entries.push(ui("等待开算"));
+  else if (!waiting && (calc?.basis === 'input' || !calc && !entries.length)) entries.unshift(snapshotMissing ? ui("无当前作业记录") : ui("未读到本次运行的输出"));
   if (!entries.length) return '—';
   return <ul className="monitor-progress">{entries.map((label,i)=><li key={i}>{label}</li>)}</ul>;
 }
@@ -118,11 +119,11 @@ function ProjectPicker({ locations, project, task, select, filter }: {
 }) {
   const options = [...locations.entries()];
   return <>
-    <label>研究项目<select aria-label={filter ? '筛选研究项目' : '关联研究项目'} value={project} onChange={e => select(e.target.value, '')}>
-      <option value="">{filter ? '全部研究项目' : '选择研究项目'}</option>
+    <label>{ui("研究项目")}<select aria-label={filter ? ui("筛选研究项目") : ui("关联研究项目")} value={project} onChange={e => select(e.target.value, '')}>
+      <option value="">{filter ? ui("全部研究项目") : ui("选择研究项目")}</option>
       {options.filter(([,p]) => !p.path).map(([id, p]) => <option key={id} value={id}>{p.project.title}</option>)}</select></label>
-    <label>具体任务<select aria-label={filter ? '筛选具体任务' : '关联具体任务'} value={task} disabled={!project} onChange={e => select(project, e.target.value)}>
-      <option value="">{filter ? '项目内全部任务' : '仅关联项目'}</option>
+    <label>{ui("具体任务")}<select aria-label={filter ? ui("筛选具体任务") : ui("关联具体任务")} value={task} disabled={!project} onChange={e => select(project, e.target.value)}>
+      <option value="">{filter ? ui("项目内全部任务") : ui("仅关联项目")}</option>
       {options.filter(([,p]) => p.project.id === project && p.path).map(([id, p]) => <option key={id} value={id}>{p.path}</option>)}</select></label>
   </>;
 }
@@ -140,10 +141,10 @@ function LinkEditor({ host, job, link, locations, save, close }: { host: string;
   }
   return <div className="tracking-tools tracking-editor">
     <ProjectPicker locations={locations} project={project} task={task} select={(p,t) => { setProject(p); setTask(t); }}/>
-    <button className="button primary" disabled={busy || !project} onClick={() => void apply(task || project)}>保存关联</button>
-    {link && <button className="text-button" disabled={busy} onClick={() => void apply(null)}>解除关联</button>}
-    <button className="text-button" disabled={busy} onClick={close}>取消</button>
-    {!locations.size && <small>请先在任务画布新建一个顶层任务作为研究项目。</small>}
+    <button className="button primary" disabled={busy || !project} onClick={() => void apply(task || project)}>{ui("保存关联")}</button>
+    {link && <button className="text-button" disabled={busy} onClick={() => void apply(null)}>{ui("解除关联")}</button>}
+    <button className="text-button" disabled={busy} onClick={close}>{ui("取消")}</button>
+    {!locations.size && <small>{ui("请先在任务画布新建一个顶层任务作为研究项目。")}</small>}
   </div>;
 }
 
@@ -171,22 +172,22 @@ export function JobTracking({ rows, initialHost, initialProject, initialJob, che
   const visibleColumns = (Object.keys(columns) as (keyof typeof columns)[]).filter(key => fields.includes(key));
   return <>
     <div className="tracking-tools">
-      <label>主机<select aria-label="筛选主机" value={host} onChange={e => {setFocusJob(undefined);setHost(e.target.value);}}><option value="">全部主机</option>
+      <label>{ui("主机")}<select aria-label={ui("筛选主机")} value={host} onChange={e => {setFocusJob(undefined);setHost(e.target.value);}}><option value="">{ui("全部主机")}</option>
         {displayedRows.map(row => <option key={row.id} value={row.id}>{clusterLabel(row.id)}</option>)}</select></label>
       <ProjectPicker locations={locations} project={project} task={task} filter select={(p,t) => { setFocusJob(undefined);setProject(p); setTask(t); }}/>
-      <label>任务类型<select aria-label="筛选任务类型" value={type} onChange={e => setType(e.target.value)}><option value="">全部类型</option>
+      <label>{ui("任务类型")}<select aria-label={ui("筛选任务类型")} value={type} onChange={e => setType(e.target.value)}><option value="">{ui("全部类型")}</option>
         {types.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
-        <option value="unknown">未识别</option></select></label>
+        <option value="unknown">{ui("未识别")}</option></select></label>
       <button type="button" className="button secondary" aria-haspopup="dialog"
-        onClick={()=>setInspection({host,type:type==='unknown'?undefined:type || undefined})}>检查窗口</button>
-      <button type="button" className="button secondary" aria-haspopup="dialog" onClick={()=>setStructureSource('local')}>结构与振动</button>
+        onClick={()=>setInspection({host,type:type==='unknown'?undefined:type || undefined})}>{ui("检查窗口")}</button>
+      <button type="button" className="button secondary" aria-haspopup="dialog" onClick={()=>setStructureSource('local')}>{ui("结构与振动")}</button>
     </div>
-    {focusJob && <p className="muted">定位作业 {clusterLabel(focusJob.host)} · {focusJob.jobId}
-      <button type="button" className="text-button" onClick={() => setFocusJob(undefined)}>查看全部筛选结果</button></p>}
+    {focusJob && <p className="muted">{ui("定位作业")} {clusterLabel(focusJob.host)} · {focusJob.jobId}
+      <button type="button" className="text-button" onClick={() => setFocusJob(undefined)}>{ui("查看全部筛选结果")}</button></p>}
     {structureSource && <StructureViewer rows={rows} initial={structureSource==='local'?undefined:structureSource} close={()=>setStructureSource(null)}/>}
     <TrackingTypes types={definitions} library={library} rows={rows} save={saveTracking} checkDraft={checkDraft}/>
     {inspection && <TrackingCheckDialog profiles={definitions} rows={rows} library={library} initial={inspection} check={checkDraft} close={()=>setInspection(null)}/>}
-    <details className="tracking-fields"><summary>选择显示字段</summary>
+    <details className="tracking-fields"><summary>{ui("选择显示字段")}</summary>
       {([['列表字段', columns], ['计算进展中的指标', metrics]] as const).map(([legend, group]) => <fieldset key={legend}>
         <legend>{legend}</legend>
         <div className="tracking-field-options">{Object.entries(group).map(([key, label]) =>
@@ -208,14 +209,14 @@ export function JobTracking({ rows, initialHost, initialProject, initialJob, che
       const hostName = clusterLabel(row.id);
       return <section className="tracking-host" key={row.id}>
         <header><div><h2><button type="button" className="tracking-host-toggle" aria-expanded={!collapsed} aria-controls={listId}
-          aria-label={(collapsed ? '展开' : '收起') + hostName + '的作业列表'} onClick={() => { if (focusJob?.host === row.id) { setFocusJob(undefined); if (collapsedHosts.includes(row.id)) return; } toggleHost(row.id); }}>
+          aria-label={(collapsed ? ui("展开") : ui("收起")) + hostName + ui("的作业列表")} onClick={() => { if (focusJob?.host === row.id) { setFocusJob(undefined); if (collapsedHosts.includes(row.id)) return; } toggleHost(row.id); }}>
           <ChevronRight size={16} aria-hidden="true"/>{hostName}
-        </button></h2><small>{row.id === archivedHost ? '历史关联 · 主机未登记 · ' : ''}{row.paused ? '已暂停 · ' : ''}{o ? '上次读取 ' + new Date(o.checkedAt).toLocaleString('zh-CN')
-          + (isFresh(o) ? '' : ' · 记录已过期') : '尚未读取'}</small></div>
+        </button></h2><small>{row.id === archivedHost ? ui("历史关联 · 主机未登记 · ") : ''}{row.paused ? ui("已暂停 · ") : ''}{o ? ui("上次读取 ") + new Date(o.checkedAt).toLocaleString(undefined)
+          + (isFresh(o) ? '' : ui(" · 记录已过期")) : ui("尚未读取")}</small></div>
           <button className="button secondary" disabled={!!busy || row.paused || row.login?.state === 'waiting' || row.login?.state === 'verifying'}
-            onClick={() => void check(row.id)}>{busy ? '读取中…' : '刷新作业'}</button></header>
+            onClick={() => void check(row.id)}>{busy ? ui("读取中…") : ui("刷新作业")}</button></header>
         <div id={listId} hidden={collapsed}>
-        {items.length > 0 ? <div className="tracking-scroll"><table><thead><tr><th scope="col">作业号</th>
+        {items.length > 0 ? <div className="tracking-scroll"><table><thead><tr><th scope="col">{ui("作业号")}</th>
           {visibleColumns.map(key => <th scope="col" key={key}>{columns[key]}</th>)}</tr></thead><tbody>{items.map((job, index) => {
             const key = keyFor(job), link = links.get(key), place = link && locations.get(link.taskId);
             const record = records.get(key);
@@ -225,27 +226,27 @@ export function JobTracking({ rows, initialHost, initialProject, initialJob, che
               state: job.state, account: job.account ?? '未读到', progress: trackingProgress(job, fields, o, profile, record), directory: job.directory ?? '未读到' };
             const needRefresh = o?.scheduler === 'Slurm' && !job.submittedAt && !link;
             return <Fragment key={key + index}><tr><th scope="row">{job.id}<br/>
-              <button className="text-button" disabled={needRefresh} aria-expanded={editing === key} aria-label={'设置作业 ' + job.id + ' 的关联'}
-                onClick={() => setEditing(editing === key ? '' : key)}>{needRefresh ? '刷新后关联' : link ? '修改关联' : '关联'}</button>
-              <button className="text-button" disabled={o?.scheduler==='Slurm' && !job.submittedAt} aria-expanded={monitoring===key} aria-label={'编辑作业 '+job.id+' 的监测'}
-                onClick={()=>setMonitoring(monitoring===key?'':key)}>编辑监测</button>
-              <button type="button" className="text-button" disabled={row.id === archivedHost} aria-label={'检查作业 '+job.id+' 的读数'} aria-haspopup="dialog"
-                onClick={()=>setInspection({job:{host:row.id,jobId:job.id,submittedAt:job.submittedAt},type:profile?.id})}>检查读数</button>
+              <button className="text-button" disabled={needRefresh} aria-expanded={editing === key} aria-label={ui("设置作业 ") + job.id + ui(" 的关联")}
+                onClick={() => setEditing(editing === key ? '' : key)}>{needRefresh ? ui("刷新后关联") : link ? ui("修改关联") : ui("关联")}</button>
+              <button className="text-button" disabled={o?.scheduler==='Slurm' && !job.submittedAt} aria-expanded={monitoring===key} aria-label={ui("编辑作业 ")+job.id+ui(" 的监测")}
+                onClick={()=>setMonitoring(monitoring===key?'':key)}>{ui("编辑监测")}</button>
+              <button type="button" className="text-button" disabled={row.id === archivedHost} aria-label={ui("检查作业 ")+job.id+ui(" 的读数")} aria-haspopup="dialog"
+                onClick={()=>setInspection({job:{host:row.id,jobId:job.id,submittedAt:job.submittedAt},type:profile?.id})}>{ui("检查读数")}</button>
               {o?.scheduler==='Slurm' && job.submittedAt && job.directory && !row.paused && <button type="button" className="text-button"
-                aria-label={'查看作业 '+job.id+' 的结构与振动'} aria-haspopup="dialog"
-                onClick={()=>setStructureSource({kind:'job',host:row.id,jobId:job.id,submittedAt:job.submittedAt!})}>查看结构</button>}</th>
+                aria-label={ui("查看作业 ")+job.id+ui(" 的结构与振动")} aria-haspopup="dialog"
+                onClick={()=>setStructureSource({kind:'job',host:row.id,jobId:job.id,submittedAt:job.submittedAt!})}>{ui("查看结构")}</button>}</th>
               {visibleColumns.map(field => <td key={field}>{cells[field]}</td>)}</tr>
               {monitoring===key && <tr><td colSpan={visibleColumns.length+1}><JobMonitorEditor job={job} host={row.id} saved={record}
                 types={types} save={saveTracking} close={()=>setMonitoring('')}/></td></tr>}
               {editing === key && <tr><td colSpan={visibleColumns.length + 1}><LinkEditor host={row.id} job={job} link={link}
                 locations={locations} save={linkJob} close={() => setEditing('')} /></td></tr>}</Fragment>;
           })}</tbody></table></div>
-          : <p>{o?.scheduler === 'direct' ? '此主机没有作业队列。' : !jobs ? '尚未读到个人作业队列。' : !jobs.total
-            ? '队列中没有你的作业。' : '当前筛选条件下没有作业。'}</p>}
-        {jobs && jobs.total > jobs.sample.length && <small>筛选范围为队列前 {jobs.sample.length} 条，共 {jobs.total} 条。</small>}
+          : <p>{o?.scheduler === 'direct' ? ui("此主机没有作业队列。") : !jobs ? ui("尚未读到个人作业队列。") : !jobs.total
+            ? ui("队列中没有你的作业。") : ui("当前筛选条件下没有作业。")}</p>}
+        {jobs && jobs.total > jobs.sample.length && <small>{ui("筛选范围为队列前")} {jobs.sample.length} {ui("条，共")} {jobs.total} {ui("条。")}</small>}
         </div>
       </section>;
     })}
-    {!displayedRows.length && <p>请先在「超算资源」中添加主机。</p>}
+    {!displayedRows.length && <p>{ui("请先在「超算资源」中添加主机。")}</p>}
   </>;
 }

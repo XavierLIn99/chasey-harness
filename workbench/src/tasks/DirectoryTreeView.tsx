@@ -1,3 +1,4 @@
+import { ui } from './interface-language';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, ChevronRight, File, FileSymlink, Folder, FolderOpen, LoaderCircle } from 'lucide-react';
 import type { DirectoryListing } from './storage';
@@ -61,17 +62,17 @@ function DirectoryBranch({ path, name, tree }: { path: string; name: string; tre
     tree.choose(path, !open);
   }
   return <li>
-    <button type="button" className="file-tree-toggle" aria-label={(open ? '收起 ' : '展开 ') + label}
+    <button type="button" className="file-tree-toggle" aria-label={(open ? ui("收起 ") : ui("展开 ")) + label}
       aria-expanded={open} title={displayName(path)} onClick={toggle}>
       {disclosureIcon(open)}{folderIcon(open)}<bdi>{label}</bdi>
     </button>
     {open && <div className="file-tree-children">
       {shouldRead && feedback.state === 'loading' && <div className="file-tree-note" role="status">
-        <LoaderCircle size={13} className="spin" aria-hidden="true"/>{listing ? '正在更新…' : '正在读取…'}
+        <LoaderCircle size={13} className="spin" aria-hidden="true"/>{listing ? ui("正在更新…") : ui("正在读取…")}
       </div>}
       {shouldRead && error && <div className="file-tree-error">
-        <span role="status">{error}{listing && ' 当前显示已保存的清单。'}</span>
-        <button type="button" className="text-button" aria-label={'重试读取 ' + label} onClick={retry}>重试</button>
+        <span role="status">{error}{listing && ui(" 当前显示已保存的清单。")}</span>
+        <button type="button" className="text-button" aria-label={ui("重试读取 ") + label} onClick={retry}>{ui("重试")}</button>
       </div>}
       {listing && <DirectoryContents listing={listing} tree={tree}/>}
     </div>}
@@ -86,12 +87,12 @@ function DirectoryContents({ listing, tree }: { listing: DirectoryListing; tree:
       const Icon = entry.kind === 'link' ? FileSymlink : File;
       return <li key={path} className="file-tree-leaf" title={displayName(path)}>
         <Icon size={15} aria-hidden="true"/><bdi>{displayName(entry.name)}</bdi>
-        {entry.kind === 'link' && <small>软链接</small>}
-        {entry.kind === 'other' && <small>其他</small>}
+        {entry.kind === 'link' && <small>{ui("软链接")}</small>}
+        {entry.kind === 'other' && <small>{ui("其他")}</small>}
       </li>;
     })}
-    {!listing.entries.length && !listing.truncated && <li className="file-tree-note">空目录</li>}
-    {listing.truncated && <li className="file-tree-note">仅显示前 {listing.entries.length} 项</li>}
+    {!listing.entries.length && !listing.truncated && <li className="file-tree-note">{ui("空目录")}</li>}
+    {listing.truncated && <li className="file-tree-note">{ui("仅显示前")} {listing.entries.length} {ui("项")}</li>}
   </ul>;
 }
 
@@ -106,9 +107,9 @@ export function DirectoryTreeView({ root, snapshots, readBranch, refreshKey = 0,
   const read = useMemo(() => (path: string) => readRef.current(path), []);
   const tree: TreeState = { snapshots: index, automatic, choices, reads, readBranch: read,
     choose: (path, open) => setChoices(previous => new Map(previous).set(path, open)) };
-  return <section aria-label="文件树" className="file-tree-view">
+  return <section aria-label={ui("文件树")} className="file-tree-view">
     <button type="button" className="file-tree-toggle file-tree-root" aria-expanded={rootOpen}
-      aria-label={rootOpen ? '收起根目录' : '展开根目录'} title={displayName(root.path)} onClick={() => setRootOpen(!rootOpen)}>
+      aria-label={rootOpen ? ui("收起根目录") : ui("展开根目录")} title={displayName(root.path)} onClick={() => setRootOpen(!rootOpen)}>
       {disclosureIcon(rootOpen)}{folderIcon(rootOpen)}<bdi>{displayName(root.path)}</bdi>
     </button>
     {rootOpen && <div className="file-tree-body"><DirectoryContents listing={root} tree={tree}/></div>}

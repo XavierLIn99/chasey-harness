@@ -1,3 +1,4 @@
+import { ui } from './interface-language';
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, ChevronRight, FolderOpen, Plus, RefreshCw } from 'lucide-react';
 import type { PersonalCheck } from './personal-checks';
@@ -88,7 +89,7 @@ export function ProjectEnvironmentSetup({ request, onBound }: { request: Request
       try {
         const current = await request<ProjectRun>(api + 'runs/' + encodeURIComponent(id!));
         if (!active) return;
-        if (current.id !== id) throw Error('返回的执行记录与当前项目环境不一致。');
+        if (current.id !== id) throw Error(ui("返回的执行记录与当前项目环境不一致。"));
         setRun(current); setPollError('');
         if (current.status === 'running') timer = setTimeout(poll, 1200);
       } catch (e) {
@@ -144,32 +145,32 @@ export function ProjectEnvironmentSetup({ request, onBound }: { request: Request
   return <section className="project-environment" id="project-environment-section" aria-labelledby="project-environment-heading">
     <h3 id="project-environment-heading"><button type="button" className="project-environment-toggle"
       aria-expanded={open} aria-controls="project-environment-body" onClick={() => setOpen(value => !value)}>
-      {open ? <ChevronDown size={16}/> : <ChevronRight size={16}/>}为项目创建 Python 环境
+      {open ? <ChevronDown size={16}/> : <ChevronRight size={16}/>}{ui("为项目创建 Python 环境")}
     </button></h3>
     {open && <div id="project-environment-body" className="project-environment-body">
       {editing && <form onSubmit={e => { e.preventDefault(); showPreview(); }}>
-        <p>在项目文件夹里新建一个环境，可以一起安装项目需要的 Python 库。</p>
+        <p>{ui("在项目文件夹里新建一个环境，可以一起安装项目需要的 Python 库。")}</p>
         <fieldset disabled={!!pending} className="project-environment-fields">
           <div className="local-tools-path-field">
-            <label className="local-tools-field">本机项目文件夹<input required value={form.directory} placeholder="输入已有项目的完整路径" onChange={e => update('directory', e.target.value)}/></label>
+            <label className="local-tools-field">{ui("本机项目文件夹")}<input required value={form.directory} placeholder={ui("输入已有项目的完整路径")} onChange={e => update('directory', e.target.value)}/></label>
             {picker() && <button type="button" className="button secondary" onClick={() => void act('choose', async () => {
               const directory = await picker()?.postMessage({ action: 'choose-directory' }); if (directory) update('directory', directory);
-            })}><FolderOpen size={14}/>选择文件夹</button>}
+            })}><FolderOpen size={14}/>{ui("选择文件夹")}</button>}
           </div>
           <div className="local-tools-fields">
-            <label className="local-tools-field">创建方式<select value={form.kind} onChange={e => {
+            <label className="local-tools-field">{ui("创建方式")}<select value={form.kind} onChange={e => {
               const kind = e.target.value as Form['kind'];
               setForm(old => ({ ...old, kind, name: old.name === defaults[old.kind] ? defaults[kind] : old.name, executable: '' })); setError('');
-            }}><option value="venv">Python 自带的 venv</option><option value="conda">Conda</option></select></label>
-            <label className="local-tools-field">环境文件夹名<input required value={form.name} onChange={e => update('name', e.target.value)}/></label>
+            }}><option value="venv">{ui("Python 自带的 venv")}</option><option value="conda">Conda</option></select></label>
+            <label className="local-tools-field">{ui("环境文件夹名")}<input required value={form.name} onChange={e => update('name', e.target.value)}/></label>
           </div>
-          <details className="project-environment-executable"><summary>指定{form.kind === 'venv' ? ' Python' : ' Conda'} 程序（可选）</summary>
-            <label className="local-tools-field">可执行文件完整路径<input value={form.executable} placeholder="留空时在本机自动查找" onChange={e => update('executable', e.target.value)}/></label>
+          <details className="project-environment-executable"><summary>{ui("指定")}{form.kind === 'venv' ? ' Python' : ' Conda'} {ui("程序（可选）")}</summary>
+            <label className="local-tools-field">{ui("可执行文件完整路径")}<input value={form.executable} placeholder={ui("留空时在本机自动查找")} onChange={e => update('executable', e.target.value)}/></label>
           </details>
           <div className="project-environment-packages">
-            <h4>要安装的 Python 库 <small>可选</small></h4>
-            {!libraries && !listError && <p role="status">正在读取个人清单…</p>}
-            {listError && <p role="alert" className="local-tool-fail">{listError} <button type="button" className="text-button" onClick={() => setListAttempt(n => n + 1)}>重新读取清单</button></p>}
+            <h4>{ui("要安装的 Python 库")} <small>{ui("可选")}</small></h4>
+            {!libraries && !listError && <p role="status">{ui("正在读取个人清单…")}</p>}
+            {listError && <p role="alert" className="local-tool-fail">{listError} <button type="button" className="text-button" onClick={() => setListAttempt(n => n + 1)}>{ui("重新读取清单")}</button></p>}
             {libraries?.map(library => {
               const selected = Object.hasOwn(form.selected, library.id);
               return <div key={library.id} className="project-environment-package">
@@ -178,43 +179,43 @@ export function ProjectEnvironmentSetup({ request, onBound }: { request: Request
                   if (e.target.checked) next[library.id] = library.module!;
                   else delete next[library.id];
                   update('selected', next);
-                }}/><span>{library.name}<small>导入名 {library.module}{library.path && ' · ' + library.path}</small></span></label>
-                {selected && <label className="local-tools-field">PyPI 包名<input required value={form.selected[library.id]} onChange={e => update('selected', { ...form.selected, [library.id]: e.target.value })}/></label>}
+                }}/><span>{library.name}<small>{ui("导入名")} {library.module}{library.path && ' · ' + library.path}</small></span></label>
+                {selected && <label className="local-tools-field">{ui("PyPI 包名")}<input required value={form.selected[library.id]} onChange={e => update('selected', { ...form.selected, [library.id]: e.target.value })}/></label>}
               </div>;
             })}
             {form.extra.map(extra => <div className="project-environment-package" key={extra.key}>
-              <label className="local-tools-field">其他 PyPI 包名<input required placeholder="例如 numpy" value={extra.name} onChange={e => update('extra', form.extra.map(item => item.key === extra.key ? { ...item, name: e.target.value } : item))}/></label>
-              <button type="button" className="text-button" onClick={() => update('extra', form.extra.filter(item => item.key !== extra.key))}>移除</button>
+              <label className="local-tools-field">{ui("其他 PyPI 包名")}<input required placeholder={ui("例如 numpy")} value={extra.name} onChange={e => update('extra', form.extra.map(item => item.key === extra.key ? { ...item, name: e.target.value } : item))}/></label>
+              <button type="button" className="text-button" onClick={() => update('extra', form.extra.filter(item => item.key !== extra.key))}>{ui("移除")}</button>
             </div>)}
-            <button type="button" className="text-button" onClick={() => update('extra', [...form.extra, { key: crypto.randomUUID(), name: '' }])}><Plus size={14}/>添加其他库</button>
+            <button type="button" className="text-button" onClick={() => update('extra', [...form.extra, { key: crypto.randomUUID(), name: '' }])}><Plus size={14}/>{ui("添加其他库")}</button>
           </div>
-          <div className="local-tools-actions"><button className="button secondary" disabled={!form.name.trim() || !form.directory.trim() || waitingForLibraries}>{pending === 'preview' ? '正在预览…' : '预览安装方案'}</button></div>
+          <div className="local-tools-actions"><button className="button secondary" disabled={!form.name.trim() || !form.directory.trim() || waitingForLibraries}>{pending === 'preview' ? ui("正在预览…") : ui("预览安装方案")}</button></div>
         </fieldset>
       </form>}
       {preview && <div className="project-environment-plan">
-        <h4>安装预览</h4>
-        <dl><dt>新环境位置</dt><dd><code>{preview.target}</code></dd>
-          <dt>创建方式</dt><dd>{preview.kind === 'venv' ? 'venv' : 'Conda'} · <code>{preview.executable}</code></dd>
-          <dt>安装的 Python 库</dt><dd>{preview.packages.length ? preview.packages.join('、') : '仅创建环境'}</dd>
+        <h4>{ui("安装预览")}</h4>
+        <dl><dt>{ui("新环境位置")}</dt><dd><code>{preview.target}</code></dd>
+          <dt>{ui("创建方式")}</dt><dd>{preview.kind === 'venv' ? 'venv' : 'Conda'} · <code>{preview.executable}</code></dd>
+          <dt>{ui("安装的 Python 库")}</dt><dd>{preview.packages.length ? preview.packages.join('、') : ui("仅创建环境")}</dd>
         </dl>
         <div className="local-tools-actions">
-          <button type="button" className="text-button" disabled={!!pending} onClick={() => { setPreview(null); setError(''); }}>返回修改</button>
-          <button type="button" className="button primary" disabled={!!pending} onClick={start}>{pending === 'start' ? '正在启动…' : '确认创建并安装'}</button>
+          <button type="button" className="text-button" disabled={!!pending} onClick={() => { setPreview(null); setError(''); }}>{ui("返回修改")}</button>
+          <button type="button" className="button primary" disabled={!!pending} onClick={start}>{pending === 'start' ? ui("正在启动…") : ui("确认创建并安装")}</button>
         </div>
       </div>}
       {record && <div className="project-environment-plan">
-        <h4>{run?.status === 'succeeded' ? '项目环境已创建' : run?.status === 'failed' ? '环境创建未完成' : '正在准备项目环境'}</h4>
+        <h4>{run?.status === 'succeeded' ? ui("项目环境已创建") : run?.status === 'failed' ? ui("环境创建未完成") : ui("正在准备项目环境")}</h4>
         {run && <><p role="status">{run.stage}</p><code>{run.target}</code></>}
-        {!run && !pollError && <p role="status">正在读取安装进度…</p>}
-        {pollError && <p role="alert" className="local-tool-fail">{pollError} <button className="text-button" type="button" onClick={() => setPollAttempt(n => n + 1)}><RefreshCw size={13}/>重新查询进度</button> <button className="text-button" type="button" onClick={back}>返回配置</button></p>}
-        {run?.status === 'failed' && <><p className="local-tool-fail" role="alert">{run.error || '请检查项目位置和所选程序，再重新预览。'}</p>
-          <div><button type="button" className="button secondary" onClick={back}>修改后重试</button></div></>}
+        {!run && !pollError && <p role="status">{ui("正在读取安装进度…")}</p>}
+        {pollError && <p role="alert" className="local-tool-fail">{pollError} <button className="text-button" type="button" onClick={() => setPollAttempt(n => n + 1)}><RefreshCw size={13}/>{ui("重新查询进度")}</button> <button className="text-button" type="button" onClick={back}>{ui("返回配置")}</button></p>}
+        {run?.status === 'failed' && <><p className="local-tool-fail" role="alert">{run.error || ui("请检查项目位置和所选程序，再重新预览。")}</p>
+          <div><button type="button" className="button secondary" onClick={back}>{ui("修改后重试")}</button></div></>}
         {run?.status === 'succeeded' && <>
-          <dl><dt>新环境的 Python 解释器</dt><dd><code>{run.interpreter}</code></dd></dl>
-          {record.bound && <p className="local-tool-pass" role="status">所选检查项已使用这个解释器。</p>}
+          <dl><dt>{ui("新环境的 Python 解释器")}</dt><dd><code>{run.interpreter}</code></dd></dl>
+          {record.bound && <p className="local-tool-pass" role="status">{ui("所选检查项已使用这个解释器。")}</p>}
           <div className="local-tools-actions">
-            {!record.bound && Object.keys(record.form.selected).length > 0 && <button type="button" className="button primary" disabled={!!pending} onClick={bind}>让所选检查项使用此环境</button>}
-            <button type="button" className="text-button" disabled={!!pending} onClick={() => { back(); setForm(initial); }}>创建其他环境</button>
+            {!record.bound && Object.keys(record.form.selected).length > 0 && <button type="button" className="button primary" disabled={!!pending} onClick={bind}>{ui("让所选检查项使用此环境")}</button>}
+            <button type="button" className="text-button" disabled={!!pending} onClick={() => { back(); setForm(initial); }}>{ui("创建其他环境")}</button>
           </div>
         </>}
       </div>}

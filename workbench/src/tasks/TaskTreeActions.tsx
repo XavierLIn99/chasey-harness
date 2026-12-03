@@ -1,3 +1,4 @@
+import { ui } from './interface-language';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, Plus, Trash2, X } from 'lucide-react';
 import { descendants } from './model';
@@ -48,26 +49,26 @@ export function TaskTreeActions({task, workspace, busy, onClose, onInsert, onMov
   }
   return <dialog className="tree-actions-dialog" ref={dialog} aria-labelledby="arrange-task-heading"
     onCancel={event => {event.preventDefault(); if (!moving) onClose();}}>
-    <div className="tree-actions-heading"><h2 id="arrange-task-heading">整理{task.parentId ? '任务' : '项目'}</h2>
-      <button className="icon-button" title="关闭整理窗口" disabled={moving} onClick={onClose}><X size={17}/></button></div>
+    <div className="tree-actions-heading"><h2 id="arrange-task-heading">{ui("整理")}{task.parentId ? ui("任务") : ui("项目")}</h2>
+      <button className="icon-button" title={ui("关闭整理窗口")} disabled={moving} onClick={onClose}><X size={17}/></button></div>
     <p className="tree-action-name">{task.title}</p>
-    <fieldset disabled={busy || moving}><legend>同级位置</legend>
+    <fieldset disabled={busy || moving}><legend>{ui("同级位置")}</legend>
       <div className="tree-action-buttons">
-        <button className="button secondary" onClick={() => onInsert(task, 'before')}><Plus size={14}/>在上方插入</button>
-        <button className="button secondary" onClick={() => onInsert(task, 'after')}><Plus size={14}/>在下方插入</button>
-        <button className="button secondary" disabled={index <= 0} onClick={() => void move(task.parentId,{siblingId:siblings[index-1].id,side:'before'})}><ArrowUp size={14}/>上移一位</button>
-        <button className="button secondary" disabled={index === siblings.length-1} onClick={() => void move(task.parentId,{siblingId:siblings[index+1].id,side:'after'})}><ArrowDown size={14}/>下移一位</button>
+        <button className="button secondary" onClick={() => onInsert(task, 'before')}><Plus size={14}/>{ui("在上方插入")}</button>
+        <button className="button secondary" onClick={() => onInsert(task, 'after')}><Plus size={14}/>{ui("在下方插入")}</button>
+        <button className="button secondary" disabled={index <= 0} onClick={() => void move(task.parentId,{siblingId:siblings[index-1].id,side:'before'})}><ArrowUp size={14}/>{ui("上移一位")}</button>
+        <button className="button secondary" disabled={index === siblings.length-1} onClick={() => void move(task.parentId,{siblingId:siblings[index+1].id,side:'after'})}><ArrowDown size={14}/>{ui("下移一位")}</button>
       </div>
     </fieldset>
-    <fieldset disabled={busy || moving}><legend>移动整棵子树</legend>
-      <label>新的上级<select value={target} onChange={e => setTarget(e.target.value)}>
-        <option value="">项目列表（作为总任务）</option>
+    <fieldset disabled={busy || moving}><legend>{ui("移动整棵子树")}</legend>
+      <label>{ui("新的上级")}<select value={target} onChange={e => setTarget(e.target.value)}>
+        <option value="">{ui("项目列表（作为总任务）")}</option>
         {options.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
       </select></label>
       <button className="button lavender" disabled={target === (task.parentId ?? '') || !!target && !options.some(item => item.id === target)}
-        onClick={() => void move(target || null)}>移到这里</button>
+        onClick={() => void move(target || null)}>{ui("移到这里")}</button>
     </fieldset>
     {error && <p role="alert" className="notice amber">{error}</p>}
-    <button className="delete-button" disabled={busy || moving} onClick={() => onDelete(task.id)}><Trash2 size={14}/>删除{task.parentId ? '任务' : '项目'}…</button>
+    <button className="delete-button" disabled={busy || moving} onClick={() => onDelete(task.id)}><Trash2 size={14}/>{ui("删除")}{task.parentId ? ui("任务") : ui("项目")}…</button>
   </dialog>;
 }
