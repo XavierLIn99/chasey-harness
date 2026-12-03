@@ -1,3 +1,4 @@
+import { ui } from './interface-language';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ChevronDown, ChevronRight, ListTree } from 'lucide-react';
 import type { KeyboardEvent } from 'react';
@@ -119,14 +120,14 @@ function ProjectNavigator({workspace, projectId, nodeId, onNavigate}: NavigatorP
     if (next) buttons.current.get(next)?.focus();
   }
 
-  return <nav className="node-nav" aria-label="课题导航">
-    <div className="node-nav-heading"><ListTree size={16} aria-hidden="true" />任务树</div>
+  return <nav className="node-nav" aria-label={ui("课题导航")}>
+    <div className="node-nav-heading"><ListTree size={16} aria-hidden="true" />{ui("任务树")}</div>
     <button className="node-nav-toggle" ref={mobileToggle} type="button" aria-expanded={mobileOpen} aria-controls={treeId}
       onClick={() => setMobileOpen(!mobileOpen)}>
-      <ListTree size={16} aria-hidden="true" />任务树
+      <ListTree size={16} aria-hidden="true" />{ui("任务树")}
       <span>{byId.get(selectedId)?.title}</span><ChevronDown size={15} aria-hidden="true" />
     </button>
-    <div ref={list} id={treeId} className={'node-nav-list' + (mobileOpen ? ' is-open' : '')} role="tree" aria-label="课题任务树"
+    <div ref={list} id={treeId} className={'node-nav-list' + (mobileOpen ? ' is-open' : '')} role="tree" aria-label={ui("课题任务树")}
       onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(null); }}>
       {rows.map(({task, level, position, siblings}, index) => {
         const branch = children.has(task.id);
@@ -137,7 +138,7 @@ function ProjectNavigator({workspace, projectId, nodeId, onNavigate}: NavigatorP
           aria-selected={task.id === selectedId} aria-expanded={branch ? isOpen : undefined}
           tabIndex={task.id === tabbable ? 0 : -1} style={{paddingInlineStart: 4 + Math.min(level - 1, 8) * 10}}
           onFocus={() => setFocused(task.id)} onKeyDown={event => onKey(event, index)} onClick={() => select(task.id)}>
-          {branch ? <span className="node-nav-caret" aria-hidden="true" title={(isOpen ? '折叠' : '展开') + task.title}
+          {branch ? <span className="node-nav-caret" aria-hidden="true" title={(isOpen ? ui("折叠") : ui("展开")) + task.title}
             onClick={event => { event.stopPropagation(); toggle(task.id); }}>
             {isOpen ? <ChevronDown size={14}/> : <ChevronRight size={14}/>}
           </span> : <span className="node-nav-leaf" aria-hidden="true">·</span>}

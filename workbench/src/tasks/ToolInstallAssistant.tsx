@@ -1,3 +1,4 @@
+import { ui } from './interface-language';
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import { ChevronDown, ChevronRight, Download, ExternalLink, FolderOpen, Sparkles } from 'lucide-react';
 import { localAssistants, openLocalClient } from './LocalAssistant';
@@ -8,7 +9,7 @@ import './tool-install-assistant.css';
 
 type Request = <T>(path: string, body?: unknown) => Promise<T>;
 const endpoint = 'v1/tool-install/';
-const labels = { vesta: 'VESTA', ovito: 'OVITO', python: 'Python', conda: 'Conda', ase: 'ASE', pymatgen: 'pymatgen', pypi: '其他 Python 库' } as const;
+const labels = { vesta: 'VESTA', ovito: 'OVITO', python: 'Python', conda: 'Conda', ase: 'ASE', pymatgen: 'pymatgen', pypi: ui("其他 Python 库") } as const;
 type Preset = keyof typeof labels;
 const downloadKey = 'chasey.tool-install.download';
 const message = (error: unknown) => error instanceof Error ? error.message : '暂时无法完成请求，请重试。';
@@ -91,22 +92,22 @@ function DownloadToFolder({ request, report }: { request: Request; report: ToolI
   if ((!artifact || !direct) && !id) return null;
   return <div className="tool-download-panel">
     {artifact && direct && <form className="tool-install-query" onSubmit={start}>
-      <label className="local-tools-field">保存安装包的文件夹<input required value={directory} placeholder="输入已有文件夹的完整路径"
+      <label className="local-tools-field">{ui("保存安装包的文件夹")}<input required value={directory} placeholder={ui("输入已有文件夹的完整路径")}
         onChange={e => { setDirectory(e.target.value); setRequestError(''); }}/></label>
-      {picker && <button type="button" className="button secondary" disabled={choosing || pending} onClick={() => void choose()}><FolderOpen size={14}/>选择文件夹</button>}
-      <button className="button secondary" disabled={choosing || pending || !directory.trim()}><Download size={14}/>{starting ? '正在开始下载…' : '帮我下载到这里'}</button>
+      {picker && <button type="button" className="button secondary" disabled={choosing || pending} onClick={() => void choose()}><FolderOpen size={14}/>{ui("选择文件夹")}</button>}
+      <button className="button secondary" disabled={choosing || pending || !directory.trim()}><Download size={14}/>{starting ? ui("正在开始下载…") : ui("帮我下载到这里")}</button>
     </form>}
     {requestError && <p role="alert" className="local-tool-fail">{requestError}</p>}
     {id && <div className="tool-transfer-status">
       {run && <div role="status">
-        <strong>{run.status === 'succeeded' ? '安装包已保存' : run.status === 'failed' ? '下载未完成' : '正在下载'}</strong>
+        <strong>{run.status === 'succeeded' ? ui("安装包已保存") : run.status === 'failed' ? ui("下载未完成") : ui("正在下载")}</strong>
         <code>{run.path}</code>
-        {run.status === 'running' && <><progress aria-label="下载进度" value={run.total ? run.received : undefined} max={run.total || undefined}/><span>已下载 {displayBytes(run.received)}{run.total ? ' / ' + displayBytes(run.total) : ''}</span></>}
+        {run.status === 'running' && <><progress aria-label={ui("下载进度")} value={run.total ? run.received : undefined} max={run.total || undefined}/><span>{ui("已下载")} {displayBytes(run.received)}{run.total ? ' / ' + displayBytes(run.total) : ''}</span></>}
         {run.error && <p className="local-tool-fail">{run.error}</p>}
       </div>}
-      {!run && !pollError && <p role="status">正在读取下载进度…</p>}
-      {pollError && <p role="alert" className="local-tool-fail">{pollError} <button type="button" className="text-button" onClick={() => setRetry(n => n + 1)}>重新读取进度</button></p>}
-      {(pollError || run && run.status !== 'running') && <button type="button" className="text-button" onClick={forget}>收起下载记录</button>}
+      {!run && !pollError && <p role="status">{ui("正在读取下载进度…")}</p>}
+      {pollError && <p role="alert" className="local-tool-fail">{pollError} <button type="button" className="text-button" onClick={() => setRetry(n => n + 1)}>{ui("重新读取进度")}</button></p>}
+      {(pollError || run && run.status !== 'running') && <button type="button" className="text-button" onClick={forget}>{ui("收起下载记录")}</button>}
     </div>}
   </div>;
 }
@@ -115,19 +116,19 @@ function ReleaseFacts({ report }: { report: ToolInstallReport }) {
   const { release, installed } = report;
   const page = safeUrl(release.page);
   const direct = safeUrl(release.artifact?.url);
-  return <section className="tool-release-card" aria-label={report.name + ' 版本检查'}>
+  return <section className="tool-release-card" aria-label={report.name + ui(" 版本检查")}>
     <h4>{report.name}</h4>
     <dl className="tool-release-versions">
-      <div><dt>本机版本</dt><dd>{installed.version || ({ found: '已找到，版本待确认', missing: '未找到', unchecked: '待确认' })[installed.status]}</dd></div>
-      <div><dt>官方版本</dt><dd>{release.version || '待确认'}</dd></div>
+      <div><dt>{ui("本机版本")}</dt><dd>{installed.version || ({ found: '已找到，版本待确认', missing: '未找到', unchecked: '待确认' })[installed.status]}</dd></div>
+      <div><dt>{ui("官方版本")}</dt><dd>{release.version || ui("待确认")}</dd></div>
     </dl>
     <p>{report.comparison}</p>
     <p>{installed.message}{installed.path && <><br/><code>{installed.path}</code></>}</p>
-    <p>来源 · {release.source}{release.note && <><br/>{release.note}</>}</p>
-    {release.artifact && direct && <p>安装包 · <code>{release.artifact.fileName}</code>{release.artifact.bytes ? ' · ' + displayBytes(release.artifact.bytes) : ''}</p>}
+    <p>{ui("来源 ·")} {release.source}{release.note && <><br/>{release.note}</>}</p>
+    {release.artifact && direct && <p>{ui("安装包 ·")} <code>{release.artifact.fileName}</code>{release.artifact.bytes ? ' · ' + displayBytes(release.artifact.bytes) : ''}</p>}
     {(page || direct) && <div className="tool-install-actions">
-      {page && <a href={page} target="_blank" rel="noopener noreferrer">打开官方下载页<ExternalLink size={13}/></a>}
-      {direct && <a href={direct} target="_blank" rel="noopener noreferrer">自行下载安装包<ExternalLink size={13}/></a>}
+      {page && <a href={page} target="_blank" rel="noopener noreferrer">{ui("打开官方下载页")}<ExternalLink size={13}/></a>}
+      {direct && <a href={direct} target="_blank" rel="noopener noreferrer">{ui("自行下载安装包")}<ExternalLink size={13}/></a>}
     </div>}
   </section>;
 }
@@ -138,21 +139,21 @@ function AssistantAnswer({ answer, provider, name }: { answer: ToolInstallAdvice
   async function handoff() {
     setNotice('');
     try { await navigator.clipboard.writeText(answer.text); }
-    catch { setOpenText(true); setNotice('请选择下方文字并复制到助手会话。'); return; }
+    catch { setOpenText(true); setNotice(ui("请选择下方文字并复制到助手会话。")); return; }
     if (canOpen) {
       try { await openLocalClient(provider); }
-      catch { setNotice('请求已复制，请打开 ' + name + ' 并粘贴。'); return; }
+      catch { setNotice(ui("请求已复制，请打开 ") + name + ui(" 并粘贴。")); return; }
     }
-    setNotice('请求已复制，请在 ' + name + ' 会话中粘贴发送。');
+    setNotice(ui("请求已复制，请在 ") + name + ui(" 会话中粘贴发送。"));
   }
-  if (answer.mode === 'generated') return <section className="tool-release-card" aria-label="AI 建议">
-    <h4>{name} 的建议</h4><p className="tool-ai-answer">{answer.text}</p>
+  if (answer.mode === 'generated') return <section className="tool-release-card" aria-label={ui("AI 建议")}>
+    <h4>{name} {ui("的建议")}</h4><p className="tool-ai-answer">{answer.text}</p>
   </section>;
-  return <section className="tool-release-card" aria-label="转交本机助手">
-    <h4>交给 {name} 继续</h4><p>复制这次检查结果和问题，在助手会话里获取安装建议。</p>
-    <div className="tool-install-actions"><button type="button" className="button secondary" onClick={() => void handoff()}>{canOpen ? '复制并打开 ' + name : '复制给 ' + name}</button></div>
+  return <section className="tool-release-card" aria-label={ui("转交本机助手")}>
+    <h4>{ui("交给")} {name} {ui("继续")}</h4><p>{ui("复制这次检查结果和问题，在助手会话里获取安装建议。")}</p>
+    <div className="tool-install-actions"><button type="button" className="button secondary" onClick={() => void handoff()}>{canOpen ? ui("复制并打开 ") + name : ui("复制给 ") + name}</button></div>
     {notice && <p role="status">{notice}</p>}
-    {openText && <label className="local-tools-field">复制给助手的请求<textarea readOnly value={answer.text} onFocus={e => e.target.select()}/></label>}
+    {openText && <label className="local-tools-field">{ui("复制给助手的请求")}<textarea readOnly value={answer.text} onFocus={e => e.target.select()}/></label>}
   </section>;
 }
 
@@ -230,34 +231,34 @@ export function ToolInstallAssistant({ request, assistant = 'none', assistantNam
 
   return <section className="tool-install-assistant" aria-labelledby="tool-install-heading">
     <h3 id="tool-install-heading"><button type="button" className="tool-install-toggle" aria-expanded={open} aria-controls="tool-install-content" onClick={() => setOpen(value => !value)}>
-      {open ? <ChevronDown size={15}/> : <ChevronRight size={15}/>}<Sparkles size={15}/>AI 安装助手
+      {open ? <ChevronDown size={15}/> : <ChevronRight size={15}/>}<Sparkles size={15}/>{ui("AI 安装助手")}
     </button></h3>
     {open && <div id="tool-install-content" className="tool-install-body">
       {assistant === 'none'
-        ? <p>可以直接检查版本、下载官方安装包。需要 AI 建议时，先<button type="button" className="text-button" onClick={configure}>选择本机助手</button>。</p>
-        : <p>选择工具，查看本机版本、官方安装包和{assistant === 'custom' ? '可复制给 ' + name + ' 的检查结果' : '来自 ' + name + ' 的安装建议'}。</p>}
+        ? <p>{ui("可以直接检查版本、下载官方安装包。需要 AI 建议时，先")}<button type="button" className="text-button" onClick={configure}>{ui("选择本机助手")}</button>。</p>
+        : <p>{ui("选择工具，查看本机版本、官方安装包和")}{assistant === 'custom' ? ui("可复制给 ") + name + ui(" 的检查结果") : ui("来自 ") + name + ui(" 的安装建议")}。</p>}
       <form className="tool-install-query" onSubmit={inspect}>
-        <label className="local-tools-field">要检查的工具<select value={choice} onChange={e => select(e.target.value)}>
-          {items.length > 0 && <optgroup label="个人检查清单">{items.map(i => <option key={i.id} value={'saved-' + i.id}>{i.name}{i.path ? ' · ' + i.path : ''}</option>)}</optgroup>}
-          <optgroup label="常用工具">{(Object.keys(labels) as Preset[]).map(key => <option key={key} value={key}>{labels[key]}</option>)}</optgroup>
+        <label className="local-tools-field">{ui("要检查的工具")}<select value={choice} onChange={e => select(e.target.value)}>
+          {items.length > 0 && <optgroup label={ui("个人检查清单")}>{items.map(i => <option key={i.id} value={'saved-' + i.id}>{i.name}{i.path ? ' · ' + i.path : ''}</option>)}</optgroup>}
+          <optgroup label={ui("常用工具")}>{(Object.keys(labels) as Preset[]).map(key => <option key={key} value={key}>{labels[key]}</option>)}</optgroup>
         </select></label>
-        {isVesta && <label className="local-tools-field">版本渠道<select value={channel} onChange={e => { clear(); setChannel(e.target.value as typeof channel); }}>
-          <option value="stable">稳定版</option><option value="development">开发版</option>
+        {isVesta && <label className="local-tools-field">{ui("版本渠道")}<select value={channel} onChange={e => { clear(); setChannel(e.target.value as typeof channel); }}>
+          <option value="stable">{ui("稳定版")}</option><option value="development">{ui("开发版")}</option>
         </select></label>}
-        {editDistribution && <label className="local-tools-field">PyPI 发行包名<input required value={distribution} placeholder="例如 scikit-learn" maxLength={180}
+        {editDistribution && <label className="local-tools-field">{ui("PyPI 发行包名")}<input required value={distribution} placeholder={ui("例如 scikit-learn")} maxLength={180}
           onChange={e => { clear(); setDistribution(e.target.value); }}/></label>}
         <button type="submit" className="button primary" disabled={busy || editDistribution && !distribution.trim() || choice.startsWith('saved-') && !item}>
-          <Sparkles size={14}/>{busy ? '正在核对…' : '检查版本与安装包'}
+          <Sparkles size={14}/>{busy ? ui("正在核对…") : ui("检查版本与安装包")}
         </button>
       </form>
-      {listError && <p role="alert" className="local-tool-fail">读取个人清单失败。<button type="button" className="text-button" onClick={() => setListRetry(n => n + 1)}>重新读取</button></p>}
+      {listError && <p role="alert" className="local-tool-fail">{ui("读取个人清单失败。")}<button type="button" className="text-button" onClick={() => setListRetry(n => n + 1)}>{ui("重新读取")}</button></p>}
       {error && <p role="alert" className="local-tool-fail">{error}</p>}
       {report && <ReleaseFacts report={report}/>}
       <DownloadToFolder request={request} report={report}/>
       {assistant !== 'none' && report && !asking && !aiError && !advice &&
-        <button type="button" className="button secondary" onClick={() => void ask(report)}>{assistant === 'custom' ? '准备给 ' + name + ' 的检查结果' : '请 ' + name + ' 提供建议'}</button>}
-      {asking && <p role="status">{assistant === 'custom' ? '正在准备检查结果…' : name + ' 正在整理安装建议…'}</p>}
-      {aiError && report && <p role="alert" className="local-tool-fail">{aiError} <button type="button" className="text-button" onClick={() => void ask(report)}>重新获取 AI 建议</button></p>}
+        <button type="button" className="button secondary" onClick={() => void ask(report)}>{assistant === 'custom' ? ui("准备给 ") + name + ui(" 的检查结果") : ui("请 ") + name + ui(" 提供建议")}</button>}
+      {asking && <p role="status">{assistant === 'custom' ? ui("正在准备检查结果…") : name + ui(" 正在整理安装建议…")}</p>}
+      {aiError && report && <p role="alert" className="local-tool-fail">{aiError} <button type="button" className="text-button" onClick={() => void ask(report)}>{ui("重新获取 AI 建议")}</button></p>}
       {advice && assistant !== 'none' && <AssistantAnswer key={report?.id + assistant + name} answer={advice} provider={assistant} name={name}/>}
     </div>}
   </section>;

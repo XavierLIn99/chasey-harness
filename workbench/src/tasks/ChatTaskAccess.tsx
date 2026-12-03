@@ -1,3 +1,4 @@
+import { ui } from './interface-language';
 import { useEffect, useState } from 'react';
 import { ChevronRight, Copy } from 'lucide-react';
 import type { LocalAssistantId } from './LocalAssistant';
@@ -16,29 +17,29 @@ function ClientInstructions({ id, name }: { id: LocalAssistantId; name: string }
   async function copy() {
     try {
       await navigator.clipboard.writeText(setupText[id]);
-      setFeedback(harness ? '已复制配置。' : '已复制命令。');
+      setFeedback(harness ? ui("已复制配置。") : ui("已复制命令。"));
     } catch {
-      setFeedback('请选中上方内容，按 ⌘C 复制。');
+      setFeedback(ui("请选中上方内容，按 ⌘C 复制。"));
     }
   }
 
   return <ol className="chat-setup-steps">
-    <li><strong>在 {name} 里登记追追的地址</strong>
+    <li><strong>{ui("在")} {name} {ui("里登记追追的地址")}</strong>
       <p>{harness
-        ? '把下面这段内容加入本机 Harness 的 MCP 客户端配置，保存后重新打开会话。每台电脑通常只需配置一次。'
-        : '打开这台 Mac 的「终端」，粘贴下面的命令，按回车。它只会在助手的设置里登记追追的地址，每台电脑通常只需运行一次。'}</p>
+        ? ui("把下面这段内容加入本机 Harness 的 MCP 客户端配置，保存后重新打开会话。每台电脑通常只需配置一次。")
+        : ui("打开这台 Mac 的「终端」，粘贴下面的命令，按回车。它只会在助手的设置里登记追追的地址，每台电脑通常只需运行一次。")}</p>
       <pre tabIndex={0}>{setupText[id]}</pre>
-      <button type="button" className="button secondary small-button" onClick={() => void copy()}><Copy size={13}/>{harness ? '复制配置' : '复制命令'}</button>
+      <button type="button" className="button secondary small-button" onClick={() => void copy()}><Copy size={13}/>{harness ? ui("复制配置") : ui("复制命令")}</button>
       <span className="copy-feedback" role="status">{feedback}</span>
-      {id === 'codex' && <details className="command-help"><summary>终端提示 command not found 怎么办？</summary>
-        <p>这表示终端找不到 Codex 的命令入口。如果使用这台 Mac 上 ChatGPT 应用内置的 Codex，可以复制下面的完整路径命令运行。</p>
+      {id === 'codex' && <details className="command-help"><summary>{ui("终端提示 command not found 怎么办？")}</summary>
+        <p>{ui("这表示终端找不到 Codex 的命令入口。如果使用这台 Mac 上 ChatGPT 应用内置的 Codex，可以复制下面的完整路径命令运行。")}</p>
         <pre tabIndex={0}>"/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex" mcp add chasey-tasks --url {endpoint}</pre>
-        <p>若提示路径不存在，请确认 Codex 命令行工具已安装。登记成功后，继续检查上方聊天接口的状态。</p>
+        <p>{ui("若提示路径不存在，请确认 Codex 命令行工具已安装。登记成功后，继续检查上方聊天接口的状态。")}</p>
       </details>}
     </li>
-    <li><strong>打开一个新的 {name} 聊天，试着问</strong>
-      <blockquote>列出我在追追里的任务。</blockquote>
-      <p>看到画布里的任务名称，就说明接通了。之后可以请助手把草稿存回指定任务，或提交子任务建议供你采纳。</p>
+    <li><strong>{ui("打开一个新的")} {name} {ui("聊天，试着问")}</strong>
+      <blockquote>{ui("列出我在追追里的任务。")}</blockquote>
+      <p>{ui("看到画布里的任务名称，就说明接通了。之后可以请助手把草稿存回指定任务，或提交子任务建议供你采纳。")}</p>
     </li>
   </ol>;
 }
@@ -70,19 +71,19 @@ function ChatServiceCheck() {
     return () => { active = false; window.clearTimeout(timeout); controller.abort(); };
   }, [attempt]);
   return <div className="chat-service-check">
-    <span role="status">{status === 'checking' ? '正在检查追追的聊天接口…' : status === 'ready'
-      ? '追追的聊天接口已就绪。首次使用时，请按下方步骤连接助手。'
-      : '暂未连到追追的聊天接口。可先查看配置，启用新版后台后再检查。'}</span>
-    <button type="button" className="text-button" disabled={status === 'checking'} onClick={() => { setStatus('checking'); setAttempt(a => a + 1); }}>重新检查接口</button>
+    <span role="status">{status === 'checking' ? ui("正在检查追追的聊天接口…") : status === 'ready'
+      ? ui("追追的聊天接口已就绪。首次使用时，请按下方步骤连接助手。")
+      : ui("暂未连到追追的聊天接口。可先查看配置，启用新版后台后再检查。")}</span>
+    <button type="button" className="text-button" disabled={status === 'checking'} onClick={() => { setStatus('checking'); setAttempt(a => a + 1); }}>{ui("重新检查接口")}</button>
   </div>;
 }
 
 export function ChatTaskAccess({ id, name }: { id: LocalAssistantId; name: string }) {
   const [open, setOpen] = useState(false);
   return <details className="chat-task-access" onToggle={event => setOpen(event.currentTarget.open)}>
-    <summary><ChevronRight aria-hidden="true" size={17}/><span>从 {name} 聊天访问追追</span><small>可选</small></summary>
+    <summary><ChevronRight aria-hidden="true" size={17}/><span>{ui("从")} {name} {ui("聊天访问追追")}</span><small>{ui("可选")}</small></summary>
     {open && <div className="chat-setup-content">
-      <p>MCP 是助手读写追追任务的接口。想直接在聊天里查任务、存草稿时，再做这项设置。</p>
+      <p>{ui("MCP 是助手读写追追任务的接口。想直接在聊天里查任务、存草稿时，再做这项设置。")}</p>
       <ChatServiceCheck/>
       <ClientInstructions key={id} id={id} name={name}/>
     </div>}

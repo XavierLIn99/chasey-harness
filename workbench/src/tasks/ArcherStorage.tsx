@@ -1,3 +1,4 @@
+import { ui } from './interface-language';
 import { FileOrganizer } from './FileOrganizer';
 import { FolderTreePanel } from './FolderTreePanel';
 import type { FolderAssistant } from './FolderTools';
@@ -48,7 +49,7 @@ export function FolderPage({ request, assistant, onHosts, initialFolder }: { ass
         setTab('browse');
         setHidden(hiddenHosts.filter(id => id !== initialFolder.host));
         if (!items.includes(initialFolder.host)) {
-          setHost(''); setError('课题目录所在的主机 ' + initialFolder.host + ' 未登记，请在超算资源中重新添加。');
+          setHost(''); setError(ui("课题目录所在的主机 ") + initialFolder.host + ui(" 未登记，请在超算资源中重新添加。"));
         } else { setError(''); setHost(initialFolder.host); }
         return;
       }
@@ -89,7 +90,7 @@ export function FolderPage({ request, assistant, onHosts, initialFolder }: { ass
       try { localStorage.setItem(preference, JSON.stringify({ ...preferences, host: nextHost, paths, hiddenHosts: nextHidden })); } catch {}
       if (sequence !== cleanupRequest.current) return;
       setOpeningFolder(undefined); setPreview(null); setHosts(result.hosts); setHidden(nextHidden); setHost('local');
-      setNotice('已清除 ' + hostLabel(host) + ' 的本机目录清单。');
+      setNotice(ui("已清除 ") + hostLabel(host) + ui(" 的本机目录清单。"));
     } catch (e) {
       if (sequence === cleanupRequest.current) setPreview({ ...preview, error: (e as Error).message });
     } finally {
@@ -107,40 +108,40 @@ export function FolderPage({ request, assistant, onHosts, initialFolder }: { ass
     setHost(selected);
   }
   return <div className="full-page settings-page folder-page">
-    <h1>文件夹</h1><p className="muted">选择这台电脑或一台超算，展开文件夹查看计算目录。</p>
-    <nav className="folder-tabs" aria-label="文件夹功能">
-      <button aria-pressed={tab === 'browse'} onClick={() => setTab('browse')}>目录清单</button>
-      <button aria-pressed={tab === 'plan'} disabled={clearing} onClick={() => { dismissPreview(); setTab('plan'); }}>共享索引与整理</button>
+    <h1>{ui("文件夹")}</h1><p className="muted">{ui("选择这台电脑或一台超算，展开文件夹查看计算目录。")}</p>
+    <nav className="folder-tabs" aria-label={ui("文件夹功能")}>
+      <button aria-pressed={tab === 'browse'} onClick={() => setTab('browse')}>{ui("目录清单")}</button>
+      <button aria-pressed={tab === 'plan'} disabled={clearing} onClick={() => { dismissPreview(); setTab('plan'); }}>{ui("共享索引与整理")}</button>
     </nav>
     {tab === 'plan' ? <FileOrganizer request={request} initial={{ host, path: readSelection().paths?.[host] ?? '' }} open={ref => {
       const next = hidden.filter(h => h !== ref.host);
       setOpeningFolder(ref); setError(''); setHidden(next); remember(ref.host, ref.path, next); setHost(ref.host); setTab('browse');
     }}/> : <>
     <section className="connection-card folder-location"><div className="connection-icon"><FolderOpen size={23}/></div><div>
-      <div className="folder-location-picker"><label>文件夹位置<select aria-label="文件夹位置" disabled={!visible.length || clearing} value={host} onChange={e => { setOpeningFolder(undefined); setError(''); dismissPreview(); remember(e.target.value); setHost(e.target.value); }}>
-        {!host && <option value="">{visible.length ? '选择位置…' : error ? '位置加载失败' : '暂无可选位置'}</option>}
+      <div className="folder-location-picker"><label>{ui("文件夹位置")}<select aria-label={ui("文件夹位置")} disabled={!visible.length || clearing} value={host} onChange={e => { setOpeningFolder(undefined); setError(''); dismissPreview(); remember(e.target.value); setHost(e.target.value); }}>
+        {!host && <option value="">{visible.length ? ui("选择位置…") : error ? ui("位置加载失败") : ui("暂无可选位置")}</option>}
         {visible.map(id => <option key={id} value={id}>{hostLabel(id)}</option>)}
       </select></label>
-      {host && host !== 'local' && <button type="button" disabled={clearing} className="button secondary small-button" aria-label={'隐藏 ' + hostLabel(host)} title="从文件夹的位置列表隐藏" onClick={() => changeVisibility(host, true)}><X size={14} aria-hidden="true"/>隐藏</button>}
-      {host && <button type="button" disabled={clearing} className="button secondary small-button" aria-expanded={!!preview} onClick={() => preview ? dismissPreview() : void previewCache()}><Trash2 size={14} aria-hidden="true"/>清除本机目录清单</button>}</div>
-      {preview && <section className="folder-cache-preview" aria-label="清除本机目录清单">
-        <h3>清除 {hostLabel(preview.host)} 的本机目录清单？</h3>
+      {host && host !== 'local' && <button type="button" disabled={clearing} className="button secondary small-button" aria-label={ui("隐藏 ") + hostLabel(host)} title={ui("从文件夹的位置列表隐藏")} onClick={() => changeVisibility(host, true)}><X size={14} aria-hidden="true"/>{ui("隐藏")}</button>}
+      {host && <button type="button" disabled={clearing} className="button secondary small-button" aria-expanded={!!preview} onClick={() => preview ? dismissPreview() : void previewCache()}><Trash2 size={14} aria-hidden="true"/>{ui("清除本机目录清单")}</button>}</div>
+      {preview && <section className="folder-cache-preview" aria-label={ui("清除本机目录清单")}>
+        <h3>{ui("清除")} {hostLabel(preview.host)} {ui("的本机目录清单？")}</h3>
         {preview.counts ? <>
-          <div className="folder-cache-counts"><span>已保存的目录 {preview.counts.roots} 个</span><span>已缓存的子目录 {preview.counts.branches} 个</span></div>
-          <p>清除后需要重新读取才能查看文件树。{host === 'local' ? '原始文件会保留，运行脚本时可重新登记工作目录。' : '原始文件和 SSH 配置会保留。如果这台超算只存在于历史清单，它将从位置列表移除。'}</p>
-        </> : !preview.error && <p role="status">正在统计清单…</p>}
+          <div className="folder-cache-counts"><span>{ui("已保存的目录")} {preview.counts.roots} {ui("个")}</span><span>{ui("已缓存的子目录")} {preview.counts.branches} {ui("个")}</span></div>
+          <p>{ui("清除后需要重新读取才能查看文件树。")}{host === 'local' ? ui("原始文件会保留，运行脚本时可重新登记工作目录。") : ui("原始文件和 SSH 配置会保留。如果这台超算只存在于历史清单，它将从位置列表移除。")}</p>
+        </> : !preview.error && <p role="status">{ui("正在统计清单…")}</p>}
         {preview.error && <p role="alert" className="notice amber">{preview.error}</p>}
         <div className="folder-cache-actions">
-          <button type="button" className="button secondary small-button" disabled={clearing} onClick={dismissPreview}>取消</button>
-          {preview.counts && <button type="button" className="button secondary small-button folder-cache-confirm" disabled={clearing} onClick={() => void clearCache()}>{clearing ? '正在清除…' : '确认清除'}</button>}
-          {preview.error && !preview.counts && <button type="button" className="text-button" onClick={() => void previewCache()}>重新统计</button>}
+          <button type="button" className="button secondary small-button" disabled={clearing} onClick={dismissPreview}>{ui("取消")}</button>
+          {preview.counts && <button type="button" className="button secondary small-button folder-cache-confirm" disabled={clearing} onClick={() => void clearCache()}>{clearing ? ui("正在清除…") : ui("确认清除")}</button>}
+          {preview.error && !preview.counts && <button type="button" className="text-button" onClick={() => void previewCache()}>{ui("重新统计")}</button>}
         </div>
       </section>}
       {notice && <p role="status" className="folder-cache-notice">{notice}</p>}
-      <button className="text-button" disabled={clearing} onClick={onHosts}>添加或连接超算</button>
-      {restorable.length > 0 && <details className="hidden-folder-hosts"><summary>已隐藏的超算（{restorable.length}）</summary>
+      <button className="text-button" disabled={clearing} onClick={onHosts}>{ui("添加或连接超算")}</button>
+      {restorable.length > 0 && <details className="hidden-folder-hosts"><summary>{ui("已隐藏的超算（")}{restorable.length}）</summary>
         <ul>{restorable.map(id => <li key={id}><span>{hostLabel(id)}</span>
-          <button type="button" disabled={clearing} className="text-button" aria-label={'恢复 ' + hostLabel(id)} onClick={() => changeVisibility(id, false)}>恢复</button></li>)}</ul>
+          <button type="button" disabled={clearing} className="text-button" aria-label={ui("恢复 ") + hostLabel(id)} onClick={() => changeVisibility(id, false)}>{ui("恢复")}</button></li>)}</ul>
       </details>}
       {error && <p role="alert">{error}</p>}
     </div></section>
@@ -183,7 +184,7 @@ function DirectoryBrowser({ host, request, assistant, onPlan, onHosts, initialPa
       const items = home ? await request<DirectoryListing[]>(api + '/home', {}) :
         await request<DirectoryListing[]>(api, { path: directory });
       if (sequence !== openSequence.current) return;
-      if (!items[0]) throw new Error('没有收到目录清单，请重试。');
+      if (!items[0]) throw new Error(ui("没有收到目录清单，请重试。"));
       setSaved(items); choose(items[0].path, true);
     } catch (e) {
       if (sequence === openSequence.current) setError({ home, message: (e as Error).message });
@@ -233,7 +234,7 @@ function DirectoryBrowser({ host, request, assistant, onPlan, onHosts, initialPa
       const directory = await picker?.postMessage({ action: 'choose-directory' });
       if (sequence === openSequence.current && directory) await openDirectory(directory);
     } catch {
-      if (sequence === openSequence.current) setError({ message: '未能打开文件夹选择窗口，可以直接填写目录路径。' });
+      if (sequence === openSequence.current) setError({ message: ui("未能打开文件夹选择窗口，可以直接填写目录路径。") });
     } finally {
       if (sequence === openSequence.current) setActivity(null);
     }
@@ -242,43 +243,43 @@ function DirectoryBrowser({ host, request, assistant, onPlan, onHosts, initialPa
   const listing = saved.find(item => item.path === selected);
   const waitingForInput = loading || activity === 'directory' || activity === 'picker';
   const directoryFields = <>
-    <label>已保存的目录<select aria-label="已保存的目录" disabled={waitingForInput} value={selected} onChange={e => {
+    <label>{ui("已保存的目录")}<select aria-label={ui("已保存的目录")} disabled={waitingForInput} value={selected} onChange={e => {
       openSequence.current++; setActivity(null); choose(e.target.value);
     }}>
-      <option value="">输入其他目录</option>
+      <option value="">{ui("输入其他目录")}</option>
       {saved.map(item => <option key={item.path} value={item.path}>{item.path}</option>)}
     </select></label>
     <form onSubmit={e => { e.preventDefault(); void openDirectory(path); }}>
-      <label>目录路径<input value={path} required placeholder={remote ? '/work/…/计算目录' : '/Users/…/计算目录'}
+      <label>{ui("目录路径")}<input value={path} required placeholder={remote ? ui("/work/…/计算目录") : ui("/Users/…/计算目录")}
         disabled={waitingForInput} onChange={e => editPath(e.target.value)} /></label>
-      {!remote && picker && <button type="button" className="button secondary" disabled={waitingForInput} onClick={() => void pickDirectory()}><FolderOpen size={14}/>选择文件夹…</button>}
-      <button className="button secondary" disabled={waitingForInput || !path.startsWith('/')}><RefreshCw size={14}/>{activity === 'directory' ? '读取中…' : '读取文件夹'}</button>
+      {!remote && picker && <button type="button" className="button secondary" disabled={waitingForInput} onClick={() => void pickDirectory()}><FolderOpen size={14}/>{ui("选择文件夹…")}</button>}
+      <button className="button secondary" disabled={waitingForInput || !path.startsWith('/')}><RefreshCw size={14}/>{activity === 'directory' ? ui("读取中…") : ui("读取文件夹")}</button>
     </form>
   </>;
   const feedback = <>
-    {loading && <p role="status">正在加载已保存的目录…</p>}
-    {activity === 'home' && <p role="status">正在读取 {hostLabel(host)} 的主目录…</p>}
+    {loading && <p role="status">{ui("正在加载已保存的目录…")}</p>}
+    {activity === 'home' && <p role="status">{ui("正在读取")} {hostLabel(host)} {ui("的主目录…")}</p>}
     {error && <p role="alert" className="notice amber">{error.message}</p>}
   </>;
   const navigation = remote && <div className="folder-tree-navigation">
     {feedback}
     <div className="folder-home-actions">
       <button type="button" className="button secondary small-button" disabled={waitingForInput || activity === 'home'} onClick={() => void fetchDirectory()}>
-        <FolderOpen size={14}/>{error?.home ? '重试读取主目录' : '打开主目录'}</button>
-      {error?.home && <button type="button" className="text-button" onClick={onHosts}>前往超算资源</button>}
+        <FolderOpen size={14}/>{error?.home ? ui("重试读取主目录") : ui("打开主目录")}</button>
+      {error?.home && <button type="button" className="text-button" onClick={onHosts}>{ui("前往超算资源")}</button>}
     </div>
     <details className="folder-directory-switcher" open={switching} onToggle={e => setSwitching(e.currentTarget.open)}>
-      <summary>切换目录</summary>{directoryFields}
+      <summary>{ui("切换目录")}</summary>{directoryFields}
     </details>
   </div>;
 
   return <>
-    {!remote && <section className="connection-card storage-card"><div><h2>读取文件夹</h2>{directoryFields}{feedback}</div></section>}
+    {!remote && <section className="connection-card storage-card"><div><h2>{ui("读取文件夹")}</h2>{directoryFields}{feedback}</div></section>}
     {listing ? <FolderTreePanel key={listing.path} host={host} root={listing} registered={saved} api={api} request={request}
       selection={selection} assistant={assistant} onPlan={onPlan} onNavigate={openDirectory} controls={navigation}/>
-    : remote ? <section className="connection-card storage-card folder-tree-panel" aria-label="文件树">
-      <div className="folder-tree-heading"><h2><FolderTree size={19} aria-hidden="true"/>文件树</h2></div>
+    : remote ? <section className="connection-card storage-card folder-tree-panel" aria-label={ui("文件树")}>
+      <div className="folder-tree-heading"><h2><FolderTree size={19} aria-hidden="true"/>{ui("文件树")}</h2></div>
       {navigation}
-    </section> : !loading && <p className="muted">选择文件夹，或输入完整路径后按回车，即可生成文件树。</p>}
+    </section> : !loading && <p className="muted">{ui("选择文件夹，或输入完整路径后按回车，即可生成文件树。")}</p>}
   </>;
 }

@@ -1,10 +1,11 @@
+import { ui } from './interface-language';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, ChevronRight, Circle, FileText, Folder, FolderOpen, MoreHorizontal, Plus } from 'lucide-react';
 import { taskStatuses } from './model';
 import type { Task, Workspace } from './types';
 import './project-task-tree.css';
 
-const statusText = { todo: '待开始', running: '进行中', done: '已完成', failed: '待处理' };
+const statusText = { todo: ui("待开始"), running: ui("进行中"), done: ui("已完成"), failed: ui("待处理") };
 const expansionKey = 'chasey-project-tree-expanded-v1';
 
 function readExpanded(): Set<string> {
@@ -99,17 +100,17 @@ export function ProjectTaskTree({workspace, projectId, selectedId, filter, onSel
       const Icon = parentId === null ? (open ? FolderOpen : Folder) : children.length ? Folder : FileText;
       return <li key={task.id}>
         <div className={'project-tree-row' + (task.id === selectedId ? ' chosen' : '')}>
-          {children.length ? <button type="button" className="tree-disclosure" aria-label={(open ? '收起' : '展开') + '：' + task.title}
+          {children.length ? <button type="button" className="tree-disclosure" aria-label={(open ? ui("收起") : ui("展开")) + '：' + task.title}
             aria-expanded={open} disabled={visible !== null} onClick={() => toggle(task.id)}>
             {open ? <ChevronDown size={15}/> : <ChevronRight size={15}/>}
           </button> : <span className="tree-leaf"><Circle size={5}/></span>}
-          <button type="button" className="tree-open-task" aria-current={task.id === selectedId} aria-label={'查看任务：' + task.title} onClick={() => onSelect(task.id)}>
+          <button type="button" className="tree-open-task" aria-current={task.id === selectedId} aria-label={ui("查看任务：") + task.title} onClick={() => onSelect(task.id)}>
             <Icon size={17}/><span>{task.title}</span>
           </button>
-          {children.length > 0 && <small className="tree-child-count" title="直接子任务">{children.length} 项</small>}
-          <span className={'status-tag ' + (blocked ? 'blocked' : status)}>{blocked ? '等待依赖' : statusText[status]}</span>
-          <button type="button" className="tree-add" disabled={!canSplit} title={canSplit ? '添加子任务' : '任务执行中或已完成'} aria-label={'为“' + task.title + '”添加子任务'} onClick={() => onAddChild(task.id)}><Plus size={15}/></button>
-          <button type="button" className="tree-add" title="整理任务" aria-haspopup="dialog" aria-label={'整理任务：' + task.title} onClick={() => onManage(task.id)}><MoreHorizontal size={16}/></button>
+          {children.length > 0 && <small className="tree-child-count" title={ui("直接子任务")}>{children.length} {ui("项")}</small>}
+          <span className={'status-tag ' + (blocked ? 'blocked' : status)}>{blocked ? ui("等待依赖") : statusText[status]}</span>
+          <button type="button" className="tree-add" disabled={!canSplit} title={canSplit ? ui("添加子任务") : ui("任务执行中或已完成")} aria-label={ui("为“") + task.title + ui("”添加子任务")} onClick={() => onAddChild(task.id)}><Plus size={15}/></button>
+          <button type="button" className="tree-add" title={ui("整理任务")} aria-haspopup="dialog" aria-label={ui("整理任务：") + task.title} onClick={() => onManage(task.id)}><MoreHorizontal size={16}/></button>
         </div>
         {open && <ul>{rows(task.id)}</ul>}
       </li>;
@@ -117,11 +118,11 @@ export function ProjectTaskTree({workspace, projectId, selectedId, filter, onSel
   }
 
   const roots = tree.children.get(null) ?? [];
-  return <section ref={section} className="project-task-tree" aria-label="项目任务树">
+  return <section ref={section} className="project-task-tree" aria-label={ui("项目任务树")}>
     <div className="project-tree-content">
-      <header><h2>{projectId ? '课题任务树' : '项目任务树'}</h2>{!projectId && <span>{roots.length} 个项目</span>}</header>
-      {!roots.length ? <button className="button primary" onClick={onAddProject}><Plus size={15}/>创建第一个项目</button> :
-        visible?.size === 0 ? <p className="path-no-results">没有符合此状态的任务。</p> :
+      <header><h2>{projectId ? ui("课题任务树") : ui("项目任务树")}</h2>{!projectId && <span>{roots.length} {ui("个项目")}</span>}</header>
+      {!roots.length ? <button className="button primary" onClick={onAddProject}><Plus size={15}/>{ui("创建第一个项目")}</button> :
+        visible?.size === 0 ? <p className="path-no-results">{ui("没有符合此状态的任务。")}</p> :
           <ul className="project-tree-roots">{rows(null)}</ul>}
     </div>
   </section>;

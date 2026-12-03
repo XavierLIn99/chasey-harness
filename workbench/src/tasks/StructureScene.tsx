@@ -1,3 +1,4 @@
+import { ui } from './interface-language';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { RotateCcw, ZoomIn, ZoomOut } from 'lucide-react';
 import type { StructureResult } from './structure-types';
@@ -73,14 +74,14 @@ export function StructureScene({structure,positions}:{structure:Geometry;positio
     }
   },[positions,structure,center,radius,corners,size,view]);
   return <figure className="structure-scene"><div className="structure-viewport">
-    <canvas ref={canvas} tabIndex={0} aria-label={'三维结构，共 '+positions.length+' 个原子；可拖动或用方向键旋转'} role="img"
+    <canvas ref={canvas} tabIndex={0} aria-label={ui("三维结构，共 ")+positions.length+ui(" 个原子；可拖动或用方向键旋转")} role="img"
       onKeyDown={e=>{const shifts:Record<string,[number,number]>={ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,.15],ArrowDown:[0,-.15]};
         if(shifts[e.key]){e.preventDefault();rotate(...shifts[e.key]);}}}
       onPointerDown={e=>{drag.current={x:e.clientX,y:e.clientY,pointer:e.pointerId};e.currentTarget.setPointerCapture(e.pointerId);}}
       onPointerMove={e=>{const d=drag.current;if(!d||d.pointer!==e.pointerId)return;rotate((e.clientX-d.x)*.012,(e.clientY-d.y)*.012);d.x=e.clientX;d.y=e.clientY;}}
       onPointerUp={()=>{drag.current=undefined;}} onLostPointerCapture={()=>{drag.current=undefined;}}/>
-    <div className="structure-camera"><button type="button" aria-label="放大结构" onClick={()=>zoom(1.25)}><ZoomIn size={16}/></button>
-      <button type="button" aria-label="缩小结构" onClick={()=>zoom(.8)}><ZoomOut size={16}/></button>
-      <button type="button" aria-label="重置视角" onClick={()=>setView(initialView)}><RotateCcw size={15}/></button></div>
-    </div><figcaption><span>拖动旋转</span><div>{elements.map(([s,n])=><span key={s}><i style={{backgroundColor:color(s)}}/>{s} × {n}</span>)}</div></figcaption></figure>;
+    <div className="structure-camera"><button type="button" aria-label={ui("放大结构")} onClick={()=>zoom(1.25)}><ZoomIn size={16}/></button>
+      <button type="button" aria-label={ui("缩小结构")} onClick={()=>zoom(.8)}><ZoomOut size={16}/></button>
+      <button type="button" aria-label={ui("重置视角")} onClick={()=>setView(initialView)}><RotateCcw size={15}/></button></div>
+    </div><figcaption><span>{ui("拖动旋转")}</span><div>{elements.map(([s,n])=><span key={s}><i style={{backgroundColor:color(s)}}/>{s} × {n}</span>)}</div></figcaption></figure>;
 }

@@ -1,3 +1,4 @@
+import { ui } from './interface-language';
 import { readFileDraft, saveFileDraft } from './FileOrganizer';
 import { adviceDraft, splitAdvice } from './file-plan';
 import { useEffect, useState } from 'react';
@@ -60,29 +61,29 @@ export function FolderTools({ listing, saved, api, request, assistant, tree, rea
   const advice = splitAdvice(result?.advice?.text ?? '');
   const proposals = adviceDraft(advice.suggestions, host, listing, saved);
   return <section className="connection-card folder-tools"><div className="connection-icon"><Sparkles size={22}/></div><div>
-      <h2>AI 整理建议</h2>
-      {assistant.id === 'none' ? <p>需要整理建议时，可在「本机连接 → 本机助手」选择自己的助手。</p>
-        : <p>将上方目录树中的名称和层级交给 {name}，请它建议如何归类并解释理由。文件内容留在原处，整理方案由你决定是否执行。</p>}
+      <h2>{ui("AI 整理建议")}</h2>
+      {assistant.id === 'none' ? <p>{ui("需要整理建议时，可在「本机连接 → 本机助手」选择自己的助手。")}</p>
+        : <p>{ui("将上方目录树中的名称和层级交给")} {name}{ui("，请它建议如何归类并解释理由。文件内容留在原处，整理方案由你决定是否执行。")}</p>}
       {assistant.id === 'codex'
-        ? <button className="button lavender" disabled={busy || reading || result?.running} onClick={() => void submit()}><Sparkles size={14}/>{result?.running ? 'Codex 正在分析…' : '用 Codex 生成建议'}</button>
-        : assistant.id !== 'none' && <><button className="button lavender" disabled={reading} onClick={() => void handoff()}>{(assistant.id === 'claude' || assistant.id === 'harness') && assistant.state === 'installed' ? '复制请求并打开 ' + name : '复制给 ' + name}</button>
-          {manual && <textarea readOnly aria-label="整理请求" value={folderAdvicePrompt(tree)}/>}
-          <label>助手回复<textarea aria-label="助手回复" value={answer} onChange={e => setAnswer(e.target.value)} maxLength={80000} placeholder="粘贴回复，保存到这个文件夹"/></label>
-          <button className="button secondary" disabled={!answer.trim() || busy || result?.running} onClick={() => void submit()}>保存建议</button></>}
+        ? <button className="button lavender" disabled={busy || reading || result?.running} onClick={() => void submit()}><Sparkles size={14}/>{result?.running ? ui("Codex 正在分析…") : ui("用 Codex 生成建议")}</button>
+        : assistant.id !== 'none' && <><button className="button lavender" disabled={reading} onClick={() => void handoff()}>{(assistant.id === 'claude' || assistant.id === 'harness') && assistant.state === 'installed' ? ui("复制请求并打开 ") + name : ui("复制给 ") + name}</button>
+          {manual && <textarea readOnly aria-label={ui("整理请求")} value={folderAdvicePrompt(tree)}/>}
+          <label>{ui("助手回复")}<textarea aria-label={ui("助手回复")} value={answer} onChange={e => setAnswer(e.target.value)} maxLength={80000} placeholder={ui("粘贴回复，保存到这个文件夹")}/></label>
+          <button className="button secondary" disabled={!answer.trim() || busy || result?.running} onClick={() => void submit()}>{ui("保存建议")}</button></>}
       {note && <p role="status">{note}</p>}
       {(error || result?.error) && <p role="alert" className="notice amber">{error || result?.error}</p>}
       {result?.advice && <article className="folder-advice-result">
-        <h3>已保存的建议</h3><p>{result.advice.assistant} · {new Date(result.advice.savedAt).toLocaleString()}{result.advice.tree !== tree && ' · 目录结构已变更'}</p>
+        <h3>{ui("已保存的建议")}</h3><p>{result.advice.assistant} · {new Date(result.advice.savedAt).toLocaleString()}{result.advice.tree !== tree && ui(" · 目录结构已变更")}</p>
         <RichText text={advice.text}/>
         {proposals.length > 0 && <button className="button lavender" onClick={() => {
           try {
             const current = readFileDraft();
             const keys = new Set(current.map(a => JSON.stringify([a.from.host, a.from.path, a.name])));
             const add = proposals.filter(a => !keys.has(JSON.stringify([a.from.host, a.from.path, a.name])));
-            if (current.length + add.length > 100) throw new Error('每份方案最多 100 项，请先整理已有草稿。');
+            if (current.length + add.length > 100) throw new Error(ui("每份方案最多 100 项，请先整理已有草稿。"));
             saveFileDraft([...current, ...add]); onPlan();
           } catch (e) { setError((e as Error).message); }
-        }}>把建议带入可编辑方案（{proposals.length} 项）</button>}
+        }}>{ui("把建议带入可编辑方案（")}{proposals.length} {ui("项）")}</button>}
       </article>}
     </div></section>;
 }
